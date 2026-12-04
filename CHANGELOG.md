@@ -10,6 +10,18 @@ messages and this changelog are written in English.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-04
+
+### Changed
+
+- Applied the same precision corrections to the IEEE article embedded as
+  Appendix B of the report: its abstract, figure captions, and conclusions now
+  use "tasa de clave efectiva estimada", and the distance claim was replaced by
+  the corresponding scope caveat. This keeps the compiled report internally
+  consistent.
+- Regenerated `report/articulo_ieee.pdf` (6 pages) and
+  `report/reporte-final.pdf` (56 pages).
+
 ## [1.3.0] - 2026-12-04
 
 ### Changed
@@ -108,7 +120,8 @@ messages and this changelog are written in English.
   the repository layout. The referenced files are byte-identical to the originals
   in `reproduction_package/src/`.
 
-[Unreleased]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.1.0...v1.2.0

@@ -52,14 +52,14 @@ seguridad no depende de supuestos computacionales, pero su viabilidad práctica
 está limitada por el ruido del canal, que eleva la tasa de error de bit cuántico
 (QBER) y reduce la clave secreta disponible. La corrección de errores cuánticos
 (QEC) mitiga ese efecto a costa de un \textit{overhead} de qubits que penaliza la
-tasa efectiva. Este trabajo cuantifica ese compromiso para el protocolo BB84
+tasa de clave efectiva estimada. Este trabajo cuantifica ese compromiso para el protocolo BB84
 sobre un canal depolarizante, mediante simulación con QuTiP de códigos de
 repetición con $n = 3, 5$ y $7$. Los resultados muestran que no existe un tamaño
 de código universalmente óptimo: para $p \leq 0.10$ conviene operar sin
 corrección, entre $0.12$ y $0.18$ el óptimo es $n = 3$, entre $0.20$ y $0.26$ lo
 es $n = 5$, y desde $0.28$ domina $n = 7$. La corrección, además, desplaza el
-umbral de seguridad más allá de $p = 0.30$, lo que aproximadamente duplica la
-tolerancia al ruido del enlace.
+umbral de seguridad más allá de $p = 0.30$, lo que, dentro del modelo simulado,
+aproximadamente duplica la tolerancia al ruido.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -241,7 +241,7 @@ q^{k}(1-q)^{n-k}.
 \label{eq:fallo}
 \end{equation}
 
-\subsection{Tasa de clave efectiva}
+\subsection{Tasa de clave efectiva estimada}
 
 El \textit{overhead} se introduce como el factor de eficiencia
 $\eta(n)=1/n$, que penaliza la tasa de clave. Combinándolo con \eqref{eq:shor} se
@@ -352,8 +352,8 @@ código es superior en todos los regímenes.
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{../figs/tasa_efectiva_vs_p.png}
-\caption{Tasa de clave efectiva $R_{\text{efectiva}}$ en función de $p$ para
-$n=1,3,5,7$, calculada con \eqref{eq:efectiva}. La banda sombreada señala la
+\caption{Tasa de clave efectiva estimada $R_{\text{efectiva}}$ en función de
+$p$ para $n=1,3,5,7$, calculada con \eqref{eq:efectiva}. La banda sombreada señala la
 región de transición entre la operación sin corrección y el código $n=3$.}
 \label{fig:tasa}
 \end{figure}
@@ -397,7 +397,7 @@ investigación: el tamaño de código óptimo aumenta con el ruido.
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{../figs/mapa_calor.png}
-\caption{Tasa de clave efectiva en función de $(p,n)$; el color más claro indica
+\caption{Tasa de clave efectiva estimada en función de $(p,n)$; el color más claro indica
 mayor tasa. La celda más brillante de cada columna señala el código óptimo para
 ese nivel de ruido.}
 \label{fig:mapa}
@@ -449,11 +449,12 @@ tanto, de la redundancia estructurada y no de la corrección por síndrome.
 \subsection{Implicaciones para la ciberseguridad}
 
 Los resultados tienen dos consecuencias prácticas. La primera es la extensión
-del rango operativo: sin corrección, el enlace deja de generar clave en
-$p\approx0.165$; con $n=3$, el umbral no se alcanza ni siquiera en $p=0.30$. Dado
-que la probabilidad de error crece en primera aproximación con la distancia
-recorrida en la fibra, ese margen se traduce en un alcance útil cercano al doble.
-La segunda es el ahorro de hardware: aplicar sistemáticamente el código más
+del rango operativo dentro del modelo: sin corrección, el enlace deja de generar
+clave en $p\approx0.165$; con $n=3$, el umbral no se alcanza ni siquiera en
+$p=0.30$. Este margen corresponde a la tolerancia al ruido del simulador y no
+permite afirmar un aumento equivalente de la distancia física, ya que el modelo
+no incluye la atenuación de la fibra (dB/km). La segunda es el ahorro de
+hardware: aplicar sistemáticamente el código más
 protector derrocha recursos, mientras que elegir $n^{*}(p)$ permite obtener más
 clave con menos qubits. Desde la perspectiva de la integridad del análisis, este
 criterio evita además prometer una capacidad de generación que el enlace no puede
@@ -473,10 +474,14 @@ aunque ninguno de esos trabajos construye la frontera de optimalidad.
 
 Conviene precisar el alcance de estas conclusiones. Los valores reportados
 corresponden a un canal depolarizante estacionario, a fuentes de fotón único y a
-detectores ideales, y la cota de \eqref{eq:shor} describe el régimen asintótico.
+detectores ideales, y la cota de \eqref{eq:shor} describe el régimen asintótico;
+la tasa $R_{\text{efectiva}}$ es, por tanto, una estimación bajo esos supuestos.
 En un enlace real, la atenuación y el desalineamiento producen tasas de error
 mayores, y el análisis de clave finita introduce penalizaciones adicionales que
-reducen la tasa efectiva. Asimismo, el código de repetición protege frente a
+reducen la tasa de clave efectiva estimada. En particular, el modelo no incluye
+la atenuación de la fibra (dB/km), por lo que no permite afirmar un aumento de la
+distancia física alcanzable; ello exigiría un modelo de canal óptico completo y
+validación experimental. Asimismo, el código de repetición protege frente a
 errores de bit y no frente a errores de fase, de modo que los resultados no son
 extrapolables sin más a códigos que corrigen ambos tipos de error. La frontera
 $n^{*}(p)$ debe entenderse, por tanto, como una guía de dimensionamiento dentro
@@ -511,8 +516,8 @@ y estados compartidos, produjo \(0.0315\) con y sin corrección y cero correccio
 activadas; para el código de repetición, el síndrome y la votación por mayoría son
 operacionalmente equivalentes. La redundancia no solo reduce el QBER en más de un
 orden de magnitud en el régimen moderado, sino que desplaza el umbral de
-seguridad más allá de $p=0.30$, lo que aproximadamente duplica la tolerancia al
-ruido del enlace. Al mismo tiempo, el \textit{overhead} impone un costo que hace
+seguridad más allá de $p=0.30$, lo que, dentro del modelo simulado, aproximadamente
+duplica la tolerancia al ruido. Al mismo tiempo, el \textit{overhead} impone un costo que hace
 desaconsejable sobredimensionar el código: la elección de $n$ debe derivarse del
 ruido esperado y no de la disponibilidad de recursos. La contribución es la
 frontera \(n^{*}(p)\), no la atribución de la mejora al síndrome.
@@ -523,7 +528,7 @@ siete qubits. Como trabajo futuro se propone incorporar pérdidas y desfase en e
 canal, evaluar códigos estabilizadores que corrijan errores \(X\) y \(Z\) (por
 ejemplo, el de Steane) con medición proyectiva del síndrome, y analizar la fuga
 de información a través de los síndromes, aspectos que podrían reducir la tasa
-efectiva aquí reportada.
+de clave efectiva estimada aquí reportada.
 
 % ============================================================
 % REFERENCIAS (IEEE)
