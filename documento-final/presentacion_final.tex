@@ -47,21 +47,25 @@
 % ---------- Portada institucional ----------
 \setbeamertemplate{title page}{%
     \begin{center}
-        {\large\bfseries Universidad Tecnológica Metropolitana}\par
-        \vspace{2pt}
-        {\normalsize Maestría en Ciberseguridad}\par
-        \vspace{0.45cm}
-        {\color{doradoUTM}\rule{0.55\textwidth}{1.2pt}}\par
-        \vspace{0.45cm}
-        \begin{beamercolorbox}[sep=9pt,center,rounded=true,shadow=true]{title}
-            {\usebeamerfont{title}\inserttitle}\par\vspace{4pt}
+        \begin{tabular}{@{}c@{\hspace{0.35cm}}l@{}}
+            \includegraphics[width=2.4cm]{logo-utm.png} &
+            \begin{tabular}{@{}l@{}}
+                {\normalsize\bfseries Universidad Tecnológica Metropolitana}\\[2pt]
+                {\small Maestría en Ciberseguridad}
+            \end{tabular}
+        \end{tabular}\par
+        \vspace{0.35cm}
+        {\color{doradoUTM}\rule{0.72\textwidth}{1.2pt}}\par
+        \vspace{0.35cm}
+        \begin{beamercolorbox}[sep=8pt,center,rounded=true,shadow=true]{title}
+            {\usebeamerfont{title}\inserttitle}\par\vspace{3pt}
             {\usebeamerfont{subtitle}\insertsubtitle}
         \end{beamercolorbox}
-        \vspace{0.45cm}
+        \vspace{0.35cm}
         {\large\insertauthor}\par
-        \vspace{0.30cm}
+        \vspace{0.25cm}
         {\normalsize Asesor: Prof. Oscar Antonio Palma}\par
-        \vspace{0.40cm}
+        \vspace{0.30cm}
         {\small Mérida, Yucatán · 2026}
     \end{center}
 }
