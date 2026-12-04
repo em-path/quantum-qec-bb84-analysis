@@ -10,6 +10,17 @@ messages and this changelog are written in English.
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-04
+
+### Changed
+
+- Final typo pass on the report: Equation 1.8 and the following paragraph now
+  use `\text{QBER}_{\text{QEC}}`, and the title page drops the article "el" to
+  meet the 15-word limit.
+- The Beamer title uses the same 15-word formulation.
+- Regenerated `report/reporte-final.pdf` (56 pages) and
+  `documento-final/presentacion_final.pdf` (19 slides).
+
 ## [1.3.1] - 2026-12-04
 
 ### Changed
@@ -120,7 +131,8 @@ messages and this changelog are written in English.
   the repository layout. The referenced files are byte-identical to the originals
   in `reproduction_package/src/`.
 
-[Unreleased]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.2.0...v1.2.1
