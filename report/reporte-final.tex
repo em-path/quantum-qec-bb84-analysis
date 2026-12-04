@@ -127,7 +127,7 @@
 \chapter*{Resumen}
 \addcontentsline{toc}{chapter}{Resumen}
 
-Este proyecto de investigación aplicada aborda el compromiso (trade-off) entre la corrección de errores cuánticos (QEC) y la tasa de clave segura en el protocolo BB84 bajo un canal depolarizante. En el contexto de la amenaza del Q-Day, la Distribución de Claves Cuánticas (QKD) es una alternativa de seguridad. Sin embargo, su viabilidad depende de operar sobre canales ruidosos. Se implementó un simulador en Python y QuTiP para evaluar cómo el overhead de qubits de la QEC afecta la tasa efectiva de generación de clave. Los resultados demuestran que no existe un tamaño de código único óptimo, sino que depende del nivel de ruido del canal. Se identificó que para un ruido bajo no se requiere QEC, mientras que para ruidos moderados y altos, los códigos de 3 y 5 qubits maximizan la tasa efectiva, respectivamente, permitiendo decisiones de diseño informadas para infraestructuras de ciberseguridad cuántica.
+Este proyecto de investigación aplicada aborda el compromiso (trade-off) entre la corrección de errores cuánticos (QEC) y la tasa de clave segura en el protocolo BB84 bajo un canal depolarizante. En el contexto de la amenaza del Q-Day, la Distribución de Claves Cuánticas (QKD) es una alternativa de seguridad. Sin embargo, su viabilidad depende de operar sobre canales ruidosos. Se implementó un simulador en Python y QuTiP para evaluar cómo el overhead de qubits de la QEC afecta la tasa de clave efectiva estimada. Los resultados demuestran que no existe un tamaño de código único óptimo, sino que depende del nivel de ruido del canal. Se identificó que para un ruido bajo no se requiere QEC, mientras que para ruidos moderados y altos, los códigos de 3 y 5 qubits maximizan la tasa de clave efectiva estimada, respectivamente, permitiendo decisiones de diseño informadas para infraestructuras de ciberseguridad cuántica. Esta tasa es una estimación bajo los supuestos del simulador: canal depolarizante, fuentes de fotón único, detectores perfectos y régimen asintótico de clave infinita.
 
 \vspace{0.5cm}
 \noindent \textbf{Palabras clave:} Ciberseguridad cuántica, QKD, Corrección de errores cuánticos, Protocolo BB84, Q-Day.
@@ -1041,10 +1041,13 @@ estadística del muestreo y no alteran la tendencia.
 
 La Figura~\ref{fig:tasa} muestra la contraparte del resultado anterior. Si la
 corrección redujera el QBER sin costo alguno, bastaría con aplicar el código más
-grande disponible; la figura demuestra que no es así. La línea roja cae
+grande disponible; la figura demuestra que no es así.\footnote{La tasa
+\(R_{\text{efectiva}}\) es una estimación bajo los supuestos del simulador:
+canal depolarizante, fuentes de fotón único, detectores perfectos y régimen
+asintótico de clave infinita.} La línea roja cae
 abruptamente desde la unidad y se anula a partir de \(p=0.18\), mientras que las
 líneas de color arrancan mucho más abajo y descienden con suavidad: con
-\(n=3\), la tasa se mantiene por encima de \(0.17\) hasta \(p=0.18\) y luego
+\(n=3\), la tasa estimada se mantiene por encima de \(0.17\) hasta \(p=0.18\) y luego
 cae a \(0.037\) en \(p=0.30\); con
 \(n=5\), de \(0.200\) a \(0.074\); y con \(n=7\), de \(0.143\) a \(0.080\). Las
 curvas se cruzan entre sí, lo que confirma que ningún tamaño de código es
@@ -1053,8 +1056,8 @@ superior en todos los regímenes.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{../figs/tasa_efectiva_vs_p.png}
-\caption{Tasa de clave efectiva \(R_{\text{efectiva}}\) en función de \(p\) para
-\(n=1,3,5,7\), calculada con la Ecuación~\eqref{eq:efectiva}. La banda naranja
+\caption{Tasa de clave efectiva estimada \(R_{\text{efectiva}}\) en función de
+\(p\) para \(n=1,3,5,7\), calculada con la Ecuación~\eqref{eq:efectiva}. La banda naranja
 señala la región de transición entre la operación sin corrección y el código
 \(n=3\). Datos: \texttt{data/resultados\_finales.csv}.}
 \label{fig:tasa}
@@ -1079,8 +1082,8 @@ Ecuación~\eqref{eq:efectiva}. Los valores provienen de
 
 \begin{table}[H]
 \centering
-\caption{Tamaño de código óptimo \(n^{*}\) y tasa de clave efectiva alcanzada
-\(R_{\text{efectiva}}(p,n^{*})\), para cada nivel de ruido \(p\).}
+\caption{Tamaño de código óptimo \(n^{*}\) y tasa de clave efectiva estimada
+alcanzada \(R_{\text{efectiva}}(p,n^{*})\), para cada nivel de ruido \(p\).}
 \label{tab:optimo}
 \small
 \begin{tabular}{@{}cccc@{}}
@@ -1113,21 +1116,21 @@ Ecuación~\eqref{eq:efectiva}. Los valores provienen de
 La lectura de la tabla delimita cuatro regímenes. Hasta \(p=0.10\) conviene no
 aplicar corrección: el QBER permanece por debajo del umbral y cualquier código
 reduce la tasa a un tercio o menos de su valor. Entre \(p=0.12\) y \(p=0.18\) el
-óptimo es \(n=3\), que conserva una tasa entre \(0.239\) y \(0.170\) en una zona
+óptimo es \(n=3\), que conserva una tasa estimada entre \(0.239\) y \(0.170\) en una zona
 donde la operación sin corrección ya se ha degradado severamente o se ha anulado.
 Entre \(p=0.20\) y \(p=0.26\) el óptimo pasa a \(n=5\), y a partir de \(p=0.28\) a
 \(n=7\). El costo de equivocarse en la elección no es menor: en \(p=0.12\),
 aplicar \(n=7\) en lugar de \(n=3\) exigiría más del doble de qubits físicos por
-qubit lógico y, aun así, entregaría una tasa de \(0.138\) frente a \(0.239\);
-en \(p=0.18\), operar sin corrección entrega una tasa nula, mientras que \(n=3\)
-entrega \(0.170\).
+qubit lógico y, aun así, entregaría una tasa estimada de \(0.138\) frente a
+\(0.239\); en \(p=0.18\), operar sin corrección entrega una tasa nula, mientras
+que \(n=3\) entrega una tasa estimada de \(0.170\).
 
 \subsection{Mapa de calor \((p,n)\)}
 
 La Figura~\ref{fig:mapa} presenta la misma información en forma de mapa de calor,
 lo que permite apreciar de un solo vistazo la estructura del compromiso. Cada
 fila corresponde a un tamaño de código y cada columna a un nivel de ruido; el
-color de cada celda representa la tasa efectiva, con la escala \textit{viridis}
+color de cada celda representa la tasa de clave efectiva estimada, con la escala \textit{viridis}
 que va del morado oscuro (valores cercanos a cero) al amarillo (valor máximo de
 la escala, \(1.0\)). Las celdas incluyen además el valor numérico, de modo que la
 figura puede leerse sin depender del color.
@@ -1135,7 +1138,7 @@ figura puede leerse sin depender del color.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{../figs/mapa_calor.png}
-\caption{Tasa de clave efectiva \(R_{\text{efectiva}}\) en función de \((p,n)\);
+\caption{Tasa de clave efectiva estimada \(R_{\text{efectiva}}\) en función de \((p,n)\);
 el color más claro indica mayor tasa. La celda más brillante de cada columna
 señala el código óptimo para ese nivel de ruido. Datos:
 \texttt{data/resultados\_finales.csv}.}
@@ -1269,8 +1272,8 @@ produce ganancias medibles. Lo que sí se transfiere es la noción de umbral: po
 debajo de cierto nivel de ruido, proteger más no compensa —y eso es exactamente
 lo que muestra el predominio de \(n=1\) hasta \(p=0.10\)—, mientras que por encima
 la protección se vuelve imprescindible. La diferencia radica en la métrica: ellos
-optimizan fidelidad, este trabajo optimiza tasa de clave efectiva con un costo
-explícito en qubits.
+optimizan fidelidad, este trabajo optimiza la tasa de clave efectiva estimada
+con un costo explícito en qubits.
 
 El experimento de control de la Sección~\ref{sec:control} obliga a formular con
 precisión el alcance de la contribución. Para el código de repetición de tres
@@ -1284,8 +1287,8 @@ los resultados de las Secciones~3.3.1 a 3.3.3, que describen el comportamiento
 del sistema completo, pero impide atribuir la mejora al síndrome. Por ello, el
 valor de este trabajo no reside en atribuir a la QEC una superioridad «mágica»
 sobre la redundancia clásica, sino en cuantificar el compromiso entre protección
-y \textit{overhead}: la frontera \(n^{*}(p)\) y la tasa \(R_{\text{efectiva}}\)
-son la contribución medible. Una ventaja propia de la corrección cuántica
+y \textit{overhead}: la frontera \(n^{*}(p)\) y la tasa estimada
+\(R_{\text{efectiva}}\) son la contribución medible. Una ventaja propia de la corrección cuántica
 requeriría códigos que protejan simultáneamente frente a errores \(X\) y \(Z\)
 —como el código de Steane \citep{steane1996}— y una medición proyectiva del
 síndrome; ambos aspectos se dejan como trabajo futuro.
@@ -1296,10 +1299,12 @@ corrección, el enlace deja de generar clave cuando la probabilidad de error
 alcanza \(p \approx 0.165\) (Ecuación~\eqref{eq:qber} en la
 Ecuación~\eqref{eq:shor}); con \(n=3\), el umbral no se alcanza ni siquiera en
 \(p=0.30\), el extremo del barrido. Dicho de otro modo, la corrección
-aproximadamente duplica la tolerancia al ruido del canal y, como la probabilidad
-de error crece en primera aproximación con la distancia recorrida en la fibra,
-ese margen se traduce en un alcance útil cercano al doble del que tendría el
-mismo enlace sin protección. La segunda es el ahorro de hardware. Aplicar
+aproximadamente duplica la tolerancia al ruido del canal dentro del modelo
+simulado. Este resultado no permite afirmar un aumento equivalente en la
+distancia física del enlace: el modelo no incluye la atenuación de la fibra
+(dB/km) ni las pérdidas dependientes de la longitud, de modo que traducir el
+margen de ruido a kilómetros exigiría un modelo de canal óptico completo y
+validación experimental. La segunda es el ahorro de hardware. Aplicar
 sistemáticamente el código más protector disponible —la decisión intuitiva—
 derrocha recursos: en \(p=0.12\), usar \(n=7\) exige más del doble de qubits
 físicos por qubit lógico y entrega \(0.138\) en lugar de los \(0.239\) que
@@ -1334,8 +1339,14 @@ que actúe por separado.
 Esta precisión no reduce el valor del resultado; lo sitúa en el terreno correcto.
 La contribución del trabajo es la cuantificación del compromiso entre protección
 y \textit{overhead}: la frontera \(n^{*}(p)\) indica qué tamaño de código
-maximiza la tasa efectiva en cada régimen de ruido, y lo hace con un costo
-explícito en qubits físicos. El hallazgo negativo es también una advertencia
+maximiza la tasa de clave efectiva estimada en cada régimen de ruido, y lo hace
+con un costo explícito en qubits físicos. Conviene recordar que
+\(R_{\text{efectiva}}\) es una estimación bajo los supuestos del simulador
+—canal depolarizante, fuentes de fotón único, detectores perfectos y régimen
+asintótico de clave infinita— y no una predicción de rendimiento en un enlace
+real. En particular, el modelo no incorpora la atenuación de la fibra (dB/km),
+por lo que los resultados no permiten afirmar un aumento de la distancia física
+alcanzable. El hallazgo negativo es también una advertencia
 metodológica: atribuir automáticamente al síndrome toda mejora observada con un
 código de repetición conduce a una conclusión injustificada. Una ventaja genuina
 de la QEC exigiría códigos que corrijan errores \(X\) y \(Z\) —como el de

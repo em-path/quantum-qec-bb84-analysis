@@ -334,7 +334,7 @@
 \begin{frame}{El compromiso: protección frente a \textit{overhead}}
     \begin{columns}[T]
         \begin{column}{0.56\textwidth}
-            \begin{block}{Tasa de clave efectiva}
+            \begin{block}{Tasa de clave efectiva estimada}
                 \[
                     \Reff(p,n)
                     =\frac{1}{n}\left[1-2\Hdos\!\left(\qber_{\text{QEC}}(p,n)\right)\right].
@@ -346,6 +346,7 @@
                 \item El factor $1/n$ es el \textbf{costo}: cada qubit lógico consume $n$ qubits físicos.
                 \item Los dos efectos empujan en direcciones opuestas.
             \end{itemize}
+            {\footnotesize Estimación bajo canal depolarizante, fuente de fotón único, detectores perfectos y clave infinita.}
         \end{column}
         \begin{column}{0.42\textwidth}
             \begin{exampleblock}{La analogía de los guardias}
@@ -395,6 +396,8 @@
             \end{itemize}
         \end{column}
     \end{columns}
+    \vspace{-0.05cm}
+    {\footnotesize Tasa de clave efectiva estimada bajo los supuestos del simulador: canal depolarizante, fuente de fotón único, detectores perfectos y régimen de clave infinita.}
 \end{frame}
 
 % ============================================================
@@ -414,7 +417,7 @@
                 \bottomrule
             \end{tabular}
             \\[4pt]
-            {\footnotesize Umbrales de cambio: $p\approx 0.10$, $0.20$ y $0.28$.}
+            {\footnotesize Umbrales de cambio: $p\approx 0.10$, $0.20$ y $0.28$. Tasa estimada bajo los supuestos del simulador.}
         \end{column}
         \begin{column}{0.44\textwidth}
             \small
@@ -438,7 +441,7 @@
     \includegraphics[width=0.92\linewidth]{mapa_calor.png}
 
     \vspace{0.05cm}
-    {\footnotesize Sin QEC el rendimiento depende críticamente del ruido; con QEC se estabiliza. La celda más clara de cada columna marca $n^{*}(p)$.}
+    {\footnotesize Tasa de clave efectiva estimada. Sin QEC el rendimiento depende críticamente del ruido; con QEC se estabiliza. La celda más clara de cada columna marca $n^{*}(p)$.}
 \end{frame}
 
 % ============================================================
@@ -490,13 +493,15 @@
     \vspace{-0.18cm}
     \begin{block}{2. El compromiso es cuantificable}
         \footnotesize
-        La frontera $n^{*}(p)$ maximiza la tasa efectiva con un costo explícito en qubits. Elegir $n^{*}(p)$ permite obtener más clave con menos hardware y evita prometer una capacidad que el enlace no puede sostener.
+        La frontera $n^{*}(p)$ maximiza la tasa de clave efectiva estimada con un costo explícito en qubits. Elegir $n^{*}(p)$ permite obtener más clave con menos hardware y evita prometer una capacidad que el enlace no puede sostener.
     \end{block}
     \vspace{-0.18cm}
     \begin{block}{3. Una precisión metodológica necesaria}
         \footnotesize
         En el código de repetición, la mejora observada proviene de la redundancia, no del síndrome. Atribuirla automáticamente a la QEC sería una conclusión injustificada.
     \end{block}
+    \vspace{0.08cm}
+    {\scriptsize \textbf{Alcance:} la tasa es una estimación bajo canal depolarizante, fuente de fotón único, detectores perfectos y clave infinita. El modelo no incluye atenuación de fibra (dB/km); tolerar más ruido no implica mayor distancia real.}
 \end{frame}
 
 % ============================================================

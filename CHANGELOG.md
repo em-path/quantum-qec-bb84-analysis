@@ -10,6 +10,24 @@ messages and this changelog are written in English.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-04
+
+### Changed
+
+- Report abstract, Results (Chapter III), and Conclusions now use the term
+  "tasa de clave efectiva estimada" and state the simulator assumptions:
+  depolarizing channel, single-photon sources, perfect detectors, and the
+  asymptotic infinite-key regime.
+- Report Discussion (3.4) and Conclusions (3.5) no longer link the doubled noise
+  tolerance to a doubled useful fiber distance. They clarify that the model does
+  not include fiber attenuation (dB/km), so any distance claim would require a
+  complete optical-channel model and experimental validation.
+- Presentation methodology and results slides adopt the "estimated" terminology
+  and add the same scope caveats. The Conclusions slide states that tolerating
+  more noise does not imply a greater real distance.
+- Regenerated `report/reporte-final.pdf` (56 pages) and
+  `documento-final/presentacion_final.pdf` (19 pages).
+
 ## [1.2.1] - 2026-11-27
 
 ### Removed
@@ -90,7 +108,8 @@ messages and this changelog are written in English.
   the repository layout. The referenced files are byte-identical to the originals
   in `reproduction_package/src/`.
 
-[Unreleased]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.0.0...v1.1.0
