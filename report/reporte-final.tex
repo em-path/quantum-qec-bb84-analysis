@@ -3,11 +3,16 @@
 % ============================================================
 % PAQUETES Y FORMATO SEGÚN GUÍA UTM
 % ============================================================
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
+% Fuente Arial real (compilar con XeLaTeX)
+\usepackage{fontspec}
+\setmainfont{arial.ttf}[
+  Path=C:/Windows/Fonts/,
+  BoldFont=arialbd.ttf,
+  ItalicFont=ariali.ttf,
+  BoldItalicFont=arialbi.ttf
+]
 \usepackage[spanish]{babel}
-\usepackage{helvet} % Fuente similar a Arial
-\renewcommand{\familydefault}{\sfdefault}
+\setlength{\emergencystretch}{3em}% evita líneas desbordadas con Arial
 
 % Márgenes: Sup, Inf, Der 2.5cm; Izq 3.5cm
 \usepackage[left=3.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm]{geometry}
@@ -16,15 +21,50 @@
 \usepackage{setspace}
 \setstretch{1.15}
 
+% Numeración romana de capítulos y secciones (I, I.1, I.1.1, ...)
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\thechapter.\arabic{section}}
+
+% Tablas y figuras con numeración arábiga consecutiva (APA 7)
+\counterwithout{table}{chapter}
+\counterwithout{figure}{chapter}
+\renewcommand{\thetable}{\arabic{table}}
+\renewcommand{\thefigure}{\arabic{figure}}
+
+% Pie de página: número de página en la esquina inferior derecha
+% (la carátula usa \thispagestyle{empty} y no muestra numeración)
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[R]{\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyfoot[R]{\thepage}%
+}
+
 % Paquetes para gráficos, tablas y matemáticas
 \usepackage{graphicx}
 \usepackage{amsmath}
 \usepackage{amssymb}
+\usepackage{amsthm}
+\newtheorem{definicion}{Definición}
+\newtheorem{teorema}{Teorema}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{multirow}
+% Títulos de tablas y figuras según APA 7: etiqueta en negrita,
+% título en cursiva y alineación a la izquierda (sin centrar)
+\usepackage[labelfont=bf,textfont=it,labelsep=newline,justification=raggedright,singlelinecheck=false]{caption}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
 % Citas en formato autor-año (APA 7)
 \usepackage[authoryear,round]{natbib}
+% Sangría francesa de 1.27 cm (0.5 in) en las referencias (APA 7)
+\setlength{\bibhang}{1.27cm}
 \usepackage{hyperref}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric, arrows, positioning}
@@ -130,11 +170,20 @@
 Este proyecto de investigación aplicada aborda el compromiso (trade-off) entre la corrección de errores cuánticos (QEC) y la tasa de clave segura en el protocolo BB84 bajo un canal depolarizante. En el contexto de la amenaza del Q-Day, la Distribución de Claves Cuánticas (QKD) es una alternativa de seguridad. Sin embargo, su viabilidad depende de operar sobre canales ruidosos. Se implementó un simulador en Python y QuTiP para evaluar cómo el overhead de qubits de la QEC afecta la tasa de clave efectiva estimada. Los resultados demuestran que no existe un tamaño de código único óptimo, sino que depende del nivel de ruido del canal. Se identificó que para un ruido bajo no se requiere QEC, mientras que para ruidos moderados y altos, los códigos de 3 y 5 qubits maximizan la tasa de clave efectiva estimada, respectivamente, permitiendo decisiones de diseño informadas para infraestructuras de ciberseguridad cuántica. Esta tasa es una estimación bajo los supuestos del simulador: canal depolarizante, fuentes de fotón único, detectores perfectos y régimen asintótico de clave infinita.
 
 \vspace{0.5cm}
-\noindent \textbf{Palabras clave:} Ciberseguridad cuántica, QKD, Corrección de errores cuánticos, Protocolo BB84, Q-Day.
+\textbf{Palabras clave:} Ciberseguridad cuántica, QKD, Corrección de errores cuánticos, Protocolo BB84, Q-Day.
 
 \tableofcontents
-% \listoftables % Descomentar cuando tengas tablas
-% \listoffigures % Descomentar cuando tengas figuras
+
+% Índice de tablas y de figuras, incorporados al índice general
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Índice de tablas}
+\listoftables
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Índice de figuras}
+\listoffigures
 \newpage
 
 % ------------------------------------------------------------
@@ -210,7 +259,7 @@ cualquier intento de interceptación introduce errores detectables
 \citep{gisin2002}. La seguridad incondicional del protocolo fue demostrada por
 \citet{shor2000}, y revisiones posteriores han precisado sus condiciones de
 seguridad práctica y las limitaciones de las implementaciones reales
-\citep{scarani2009, xu2020, pirandola2020, lo2014}.
+\citep{lo2014, pirandola2020, scarani2009, xu2020}.
 
 La viabilidad de la QKD depende, sin embargo, de la calidad del canal. En fibra
 óptica, la atenuación, la decoherencia —la pérdida de las propiedades cuánticas
@@ -277,6 +326,55 @@ acumulan definiciones sin uso posterior.
 
 \subsection{El qubit y el formalismo de la información cuántica}
 
+La descripción matemática de un qubit se construye sobre un espacio de Hilbert.
+
+\begin{definicion}[Espacio de Hilbert]
+Un espacio de Hilbert $\mathcal{H}$ es un espacio vectorial sobre $\mathbb{C}$ dotado de un producto interno $\langle\phi|\psi\rangle\in\mathbb{C}$ que satisface:
+\begin{enumerate}
+    \item linealidad en el segundo argumento: $\langle\phi|a\psi_1+b\psi_2\rangle=a\langle\phi|\psi_1\rangle+b\langle\phi|\psi_2\rangle$;
+    \item conjugado-linealidad en el primero: $\langle a\phi_1+b\phi_2|\psi\rangle=a^{*}\langle\phi_1|\psi\rangle+b^{*}\langle\phi_2|\psi\rangle$;
+    \item positividad: $\langle\psi|\psi\rangle\ge 0$, con igualdad si y solo si $|\psi\rangle=0$.
+\end{enumerate}
+La norma es $\||\psi\rangle\|=\sqrt{\langle\psi|\psi\rangle}$ y se exige que el espacio sea completo respecto de esta norma; en dimensión finita toda sucesión de Cauchy converge dentro del espacio. El producto interno induce la correspondencia entre kets y bras,
+\begin{equation}
+\langle\phi|\psi\rangle=\langle\psi|\phi\rangle^{*},
+\qquad
+\langle\psi|:\ |\phi\rangle\longmapsto \langle\psi|\phi\rangle,
+\label{eq:bra-ket}
+\end{equation}
+donde $|\psi\rangle$ es el vector columna y $\langle\psi|$ su transpuesto conjugado. Si $\{|i\rangle\}_{i=1}^{d}$ es una base ortonormal, $\langle i|j\rangle=\delta_{ij}$, todo estado admite la expansión
+\begin{equation}
+|\psi\rangle=\sum_{i=1}^{d}c_i|i\rangle,
+\qquad
+c_i=\langle i|\psi\rangle,
+\label{eq:expansion-base}
+\end{equation}
+y la \textbf{relación de completitud} es
+\begin{equation}
+\sum_{i=1}^{d}|i\rangle\langle i|=I.
+\label{eq:completitud}
+\end{equation}
+Insertar la completitud entre un bra y un ket permite cambiar de base y proyectar:
+\begin{equation}
+\langle\phi|\psi\rangle
+=\langle\phi|\left(\sum_i|i\rangle\langle i|\right)|\psi\rangle
+=\sum_i\langle\phi|i\rangle\langle i|\psi\rangle.
+\label{eq:insercion}
+\end{equation}
+\end{definicion}
+
+El formalismo se completa con tres postulados \citep{nielsen2010}:
+\begin{enumerate}
+    \item \textbf{Estado.} Un sistema físico aislado se describe mediante un vector normalizado $|\psi\rangle\in\mathcal{H}$. Dos vectores que difieren en una fase global $e^{i\gamma}$ representan el mismo estado físico, pues $e^{-i\gamma}e^{i\gamma}=1$ cancela en toda probabilidad que se calcule con la Ecuación~\eqref{eq:born}.
+    \item \textbf{Evolución.} Si el sistema está aislado, su evolución es unitaria: $|\psi(t)\rangle=U(t)|\psi(0)\rangle$, con $U^\dagger U=I$.
+    \item \textbf{Medición.} Un observable es un operador hermítico $A=\sum_a a\,|a\rangle\langle a|$. Al medir se obtiene el autovalor $a$ con probabilidad
+    \begin{equation}
+    P(a)=|\langle a|\psi\rangle|^2,
+    \label{eq:born}
+    \end{equation}
+    y el estado colapsa a $|a\rangle$. Para un estado mezcla descrito por la matriz de densidad $\rho$, la regla se generaliza a $P(a)=\mathrm{Tr}\left(|a\rangle\langle a|\rho\right)$.
+\end{enumerate}
+
 La unidad de información de la computación clásica es el bit, que admite dos
 valores mutuamente excluyentes. La unidad de la información cuántica es el
 \textbf{qubit}, un sistema cuyo estado puede describirse como una combinación
@@ -289,6 +387,36 @@ con $\alpha, \beta \in \mathbb{C}$ y $|\alpha|^2 + |\beta|^2 = 1$
 \citep{nielsen2010}. Los coeficientes $\alpha$ y $\beta$ son amplitudes de
 probabilidad: números que, elevados al cuadrado, indican la probabilidad de
 obtener $0$ o $1$ al medir el sistema en la base computacional.
+
+La forma de la Ecuación~\eqref{eq:qubit} no constituye un postulado adicional:
+se obtiene de la linealidad y de la normalización. Si $\dim\mathcal{H}=2$ y
+$\{|0\rangle,|1\rangle\}$ es una base ortonormal, la expansión de la
+Ecuación~\eqref{eq:expansion-base} adopta precisamente la forma de la
+Ecuación~\eqref{eq:qubit}. La condición de normalización exige
+\begin{equation}
+|\alpha|^2+|\beta|^2=1.
+\label{eq:normalizacion}
+\end{equation}
+Para eliminar la fase global se escriben $\alpha=|\alpha|e^{i\gamma_\alpha}$ y
+$\beta=|\beta|e^{i\gamma_\beta}$ (si $\alpha\ne0$; el caso $\alpha=0$ se obtiene
+por continuidad) y se multiplica el estado por $e^{-i\gamma_\alpha}$, factor que
+no altera ninguna probabilidad. Definiendo
+\begin{equation}
+|\alpha|=\cos\frac{\theta}{2},\qquad
+|\beta|=\sin\frac{\theta}{2},\qquad
+\phi=\gamma_\beta-\gamma_\alpha,
+\label{eq:theta-phi}
+\end{equation}
+con $0\le\theta\le\pi$ y $0\le\phi<2\pi$, se obtiene
+\begin{equation}
+|\psi(\theta,\phi)\rangle
+=\cos\frac{\theta}{2}|0\rangle
++e^{i\phi}\sin\frac{\theta}{2}|1\rangle.
+\label{eq:qubit-bloch}
+\end{equation}
+Los dos ángulos parametrizan todos los estados puros de un qubit salvo la fase
+global; la elección de semiángulos garantiza que $\theta=0$ y $\theta=\pi$
+correspondan a $|0\rangle$ y $|1\rangle$, respectivamente.
 
 Para un lector no especialista resulta útil una analogía habitual en la
 divulgación: un bit es como un interruptor, que está encendido o apagado,
@@ -315,17 +443,119 @@ llanos, la matriz de densidad es una forma de describir el estado cuando no se
 conoce con certeza —por ejemplo, «el qubit está en el estado $A$ con probabilidad
 0{,}7 y en el estado $B$ con probabilidad $0{,}3$»— en lugar de una única
 descripción exacta; la entropía de von Neumann mide, en esa descripción, cuánta
-incertidumbre permanece. Dos propiedades adicionales resultan decisivas para la
+incertidumbre permanece.
+
+Los observables de un qubit se expresan en la base de las matrices de Pauli:
+\begin{equation}
+I=\begin{pmatrix}1&0\\0&1\end{pmatrix},\quad
+X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad
+Y=\begin{pmatrix}0&-i\\ i&0\end{pmatrix},\quad
+Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+\label{eq:pauli}
+\end{equation}
+Las tres matrices no triviales son hermíticas, tienen traza nula, determinante
+$-1$ y autovalores $\pm1$. De su multiplicación directa, por ejemplo $XY=iZ$ y
+$YX=-iZ$, se verifican las relaciones
+\begin{equation}
+X^2=Y^2=Z^2=I,\qquad \{X,Y\}=\{Y,Z\}=\{Z,X\}=0,
+\label{eq:pauli-anticom}
+\end{equation}
+\begin{equation}
+[X,Y]=2iZ,\qquad [Y,Z]=2iX,\qquad [Z,X]=2iY,
+\label{eq:pauli-conmutador}
+\end{equation}
+donde $\{A,B\}=AB+BA$ es el anticonmutador y $[A,B]=AB-BA$ el conmutador. La
+Tabla~\ref{tab:pauli} resume su lectura física.
+
+\begin{table}[H]
+\centering
+\caption{Operadores de Pauli en la base computacional y lectura física.}
+\label{tab:pauli}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.15cm}>{\raggedright\arraybackslash}p{4.95cm}@{}}
+\toprule
+Operador & Acción sobre $|0\rangle,|1\rangle$ & Autovalores & Lectura física \\
+\midrule
+$I$ & $|0\rangle\mapsto|0\rangle$, $|1\rangle\mapsto|1\rangle$ & $+1,+1$ & Sin error \\
+$X$ & $|0\rangle\mapsto|1\rangle$, $|1\rangle\mapsto|0\rangle$ & $+1,-1$ & Error de bit en $Z$; no altera el bit en $X$ \\
+$Y$ & $|0\rangle\mapsto i|1\rangle$, $|1\rangle\mapsto -i|0\rangle$ & $+1,-1$ & Error de bit y de fase ($Y=iXZ$) \\
+$Z$ & $|0\rangle\mapsto|0\rangle$, $|1\rangle\mapsto -|1\rangle$ & $+1,-1$ & Error de fase en $Z$; error de bit en $X$ \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Los autovalores $\pm1$ de $X$, $Y$ y $Z$ definen los observables de un qubit; sus autovectores determinan las bases $Z$ y $X$ empleadas en el protocolo BB84. Elaboración propia.
+\end{minipage}
+\end{table}
+
+Para un estado puro $\rho=|\psi\rangle\langle\psi|$ y, en general, para todo
+operador hermítico de traza uno en dimensión dos, la matriz de densidad se
+escribe como
+\begin{equation}
+\rho=\frac{1}{2}\left(I+\vec{r}\cdot\vec{\sigma}\right),
+\qquad
+\vec{r}=(r_x,r_y,r_z)\in\mathbb{R}^3,
+\label{eq:bloch-rho}
+\end{equation}
+con $\vec{\sigma}=(X,Y,Z)$ y $\vec{r}\cdot\vec{\sigma}=r_xX+r_yY+r_zZ$. Los
+coeficientes se obtienen proyectando sobre cada matriz de Pauli:
+\begin{equation}
+r_i=\mathrm{Tr}(\rho\,\sigma_i),\qquad i\in\{x,y,z\},
+\label{eq:bloch-componentes}
+\end{equation}
+pues $\mathrm{Tr}(\sigma_i)=0$ y $\mathrm{Tr}(\sigma_i\sigma_j)=2\delta_{ij}$.
+Para el estado de la Ecuación~\eqref{eq:qubit-bloch}, el cálculo explícito de
+$\rho=|\psi(\theta,\phi)\rangle\langle\psi(\theta,\phi)|$ da
+\begin{equation}
+\rho=\frac{1}{2}
+\begin{pmatrix}
+1+\cos\theta & e^{-i\phi}\sin\theta\\
+e^{i\phi}\sin\theta & 1-\cos\theta
+\end{pmatrix}.
+\label{eq:bloch-matriz}
+\end{equation}
+Comparando la Ecuación~\eqref{eq:bloch-matriz} con la Ecuación~\eqref{eq:bloch-rho}
+se identifican $r_x-ir_y=e^{-i\phi}\sin\theta$ y $r_z=\cos\theta$, de donde
+\begin{equation}
+\vec{r}=(\sin\theta\cos\phi,\ \sin\theta\sin\phi,\ \cos\theta).
+\label{eq:bloch-vector}
+\end{equation}
+Por construcción $|\vec{r}|^2=\sin^2\theta(\cos^2\phi+\sin^2\phi)+\cos^2\theta=1$:
+los estados puros ocupan la superficie de la esfera de Bloch. Los estados mezcla
+cumplen $|\vec{r}|<1$ y ocupan el interior; $\vec{r}=0$ corresponde al estado
+máximamente mezclado $\rho=I/2$.
+
+Una medición en una dirección arbitraria del espacio de Bloch queda descrita por
+el observable $\hat{n}\cdot\vec{\sigma}$, donde $\hat{n}$ es un vector unitario
+de $\mathbb{R}^3$. Sus autovalores son $\pm1$ y los proyectores asociados son
+$\Pi_{\pm}=(I\pm\hat{n}\cdot\vec{\sigma})/2$. La probabilidad del resultado $+1$
+es
+\begin{equation}
+P(+)=\mathrm{Tr}(\rho\,\Pi_+)
+=\frac{1}{2}\left[\mathrm{Tr}(\rho)+\hat{n}\cdot\mathrm{Tr}(\rho\vec{\sigma})\right]
+=\frac{1+\hat{n}\cdot\vec{r}}{2},
+\label{eq:bloch-probabilidad}
+\end{equation}
+y, como $P(+)+P(-)=1$, se tiene $P(-)=(1-\hat{n}\cdot\vec{r})/2$. Si el estado es
+puro, $\hat{n}\cdot\vec{r}=\cos\gamma$, con $\gamma$ el ángulo entre $\hat{n}$ y
+$\vec{r}$; cuando ambos son perpendiculares, $\hat{n}\cdot\vec{r}=0$ y
+$P(+)=P(-)=1/2$.
+
+Dos propiedades adicionales resultan decisivas para la
 criptografía cuántica. La primera es el \textbf{teorema de no-clonación}, que
-prohíbe construir una copia idéntica de un estado cuántico desconocido. La
+prohíbe construir una copia idéntica de un estado cuántico desconocido; su
+demostración formal se presenta en la Sección~\ref{sec:qec}. La
 segunda es la \textbf{indistinguibilidad de estados no ortogonales}, que impide
 discriminar con certeza entre dos estados cuyo producto interno no es nulo (dos
 estados «parecidos» no pueden separarse con una sola medición, igual que dos
-tonos de gris casi idénticos no se distinguen a simple vista). Ambas propiedades
+tonos de gris casi idénticos no se distinguen a simple vista) y que se cuantifica
+en la Sección~\ref{sec:bb84}. Ambas propiedades
 sostienen la seguridad de los protocolos de QKD, pues cualquier estrategia de un
 adversario que pretenda extraer información debe perturbar el estado transmitido.
 
 \subsection{El protocolo BB84 y la tasa de clave segura}
+\label{sec:bb84}
 
 El protocolo BB84, propuesto por \citet{bennett1984}, fue el primer esquema de
 distribución de claves cuánticas y continúa siendo el más estudiado. Alice
@@ -333,7 +563,18 @@ codifica cada bit en uno de cuatro estados, seleccionando de manera aleatoria
 una de dos bases mutuamente no ortogonales: la base $Z$, formada por
 $\{|0\rangle, |1\rangle\}$, y la base $X$, formada por
 $\{|+\rangle, |-\rangle\}$, con
-$|\pm\rangle = (|0\rangle \pm |1\rangle)/\sqrt{2}$. Puede imaginarse cada base
+$|\pm\rangle = (|0\rangle \pm |1\rangle)/\sqrt{2}$. La no-ortogonalidad entre
+ambas bases se cuantifica mediante el producto interno:
+\begin{equation}
+\langle 0|+\rangle=\frac{1}{\sqrt{2}},\qquad
+|\langle 0|+\rangle|^2=\left|\frac{1}{\sqrt{2}}\right|^2=\frac{1}{2},
+\label{eq:no-ortogonalidad}
+\end{equation}
+y, por simetría, $|\langle 0|-\rangle|^2=|\langle 1|+\rangle|^2=|\langle 1|-\rangle|^2=1/2$.
+Ningún estado de una base es ortogonal a los dos estados de la otra; en
+consecuencia, una medición en la base $X$ sobre $|0\rangle$ devuelve $|+\rangle$
+o $|-\rangle$ con probabilidad $1/2$ cada uno y no permite reconstruir el estado
+original. Puede imaginarse cada base
 como una «rejilla de lectura» distinta: un qubit preparado para una rejilla se
 lee correctamente solo si se mide con esa misma rejilla, y al usar la otra el
 resultado es parcialmente aleatorio. Bob mide cada qubit en una base elegida de
@@ -361,7 +602,38 @@ los que ambas bases coinciden. El procedimiento comprende las etapas siguientes:
 
 La elección entre dos bases no ortogonales es el núcleo de la seguridad: un
 adversario que mida en la base incorrecta introduce errores que Alice y Bob
-detectan durante la estimación del QBER \citep{gisin2002}. \citet{shor2000}
+detectan durante la estimación del QBER \citep{gisin2002}. El error inducido por
+una medición en la base incorrecta se calcula directamente. Supóngase que Alice
+prepara $|0\rangle$ en la base $Z$ y que Eve mide en la base $X$. La regla de
+Born da
+\begin{equation}
+P(+\mid 0)=|\langle +|0\rangle|^2=\frac{1}{2},
+\qquad
+P(-\mid 0)=|\langle -|0\rangle|^2=\frac{1}{2}.
+\label{eq:eve-outcomes}
+\end{equation}
+Tras la medición, el estado que Eve reenvía a Bob es $|+\rangle$ o $|-\rangle$,
+según el resultado. Si Bob mide en la base $Z$, para cada uno de esos estados
+\begin{equation}
+P(1\mid +)=|\langle 1|+\rangle|^2=\frac{1}{2},
+\qquad
+P(1\mid -)=|\langle 1|-\rangle|^2=\frac{1}{2},
+\label{eq:eve-bob}
+\end{equation}
+por lo que la probabilidad de que Bob obtenga el bit opuesto al de Alice es
+$1/2$ condicionada a que Eve midió en la base incorrecta. Si Eve elige la base
+al azar, acierta la de Alice con probabilidad $1/2$ —caso en que no introduce
+error— y falla con probabilidad $1/2$, de modo que un ataque de interceptación y
+reenvío produce
+\begin{equation}
+\mathrm{QBER}_{\mathrm{Eve}}
+=\frac{1}{2}\cdot 0+\frac{1}{2}\cdot\frac{1}{2}=\frac{1}{4}.
+\label{eq:eve-qber}
+\end{equation}
+Este valor supera ampliamente el umbral de la Ecuación~\eqref{eq:shor} y evidencia
+el carácter detectable de la perturbación; el argumento se generaliza a ataques
+arbitrarios mediante el teorema de no-clonación de la Sección~\ref{sec:qec} y la
+cota de información de Holevo \citep{shor2000}. \citet{shor2000}
 demostraron que la seguridad del protocolo puede reducirse a la de un código de
 corrección de errores cuánticos y establecieron que, en el límite asintótico y
 bajo el límite de información de Holevo (el máximo de información clásica
@@ -376,9 +648,23 @@ H_2(x) = -x\log_2 x - (1-x)\log_2(1-x),
 donde $H_2$ es la entropía binaria de Shannon, es decir, la incertidumbre de una
 variable con dos resultados posibles. El factor $2H_2(\mathrm{QBER})$
 representa la información que debe sacrificarse para corregir errores y eliminar
-el conocimiento del adversario. De esta expresión se sigue que la tasa es
-positiva solo si $\mathrm{QBER} < 11$\,\% aproximadamente, umbral que fija el
-límite operativo del protocolo. Formulaciones más generales de la cota de clave
+el conocimiento del adversario. En el régimen operativo
+$\mathrm{QBER}\in[0,1/2]$, la tasa es positiva solo si
+$1-2H_2(\mathrm{QBER})>0$, es decir, si $H_2(\mathrm{QBER})<1/2$. Como
+$H_2(0)=H_2(1)=0$, $H_2(1/2)=1$ y $H_2$ es estrictamente creciente en
+$(0,1/2)$, la ecuación $H_2(\mathrm{QBER}^{*})=1/2$ tiene una única raíz en ese
+intervalo. La evaluación numérica da
+\begin{equation}
+H_2(0.1100)=0.499916,\qquad H_2(0.1101)=0.500218,
+\label{eq:umbral-eval}
+\end{equation}
+de modo que, por interpolación lineal,
+\begin{equation}
+\mathrm{QBER}^{*}=0.11003\ldots\approx 0.1100,
+\label{eq:umbral}
+\end{equation}
+es decir, aproximadamente $11$\,\%, umbral que fija el límite operativo del
+protocolo. Formulaciones más generales de la cota de clave
 secreta conducen a la misma dependencia funcional \citep{devetak2005}.
 
 Para el modelo de ruido adoptado en este proyecto, el QBER admite una expresión
@@ -403,12 +689,70 @@ probabilidad de discrepancia entre Alice y Bob es
 \end{equation}
 relación que permite contrastar la simulación con la predicción teórica
 \citep{gisin2002} y que se emplea en este trabajo como criterio de validación.
+Combinando la Ecuación~\eqref{eq:qber} con la Ecuación~\eqref{eq:umbral} se
+obtiene el umbral en términos de la probabilidad de error del canal:
+\begin{equation}
+p^{*}=\frac{3}{2}\mathrm{QBER}^{*}=0.16504\ldots\approx 0.165,
+\label{eq:umbral-p}
+\end{equation}
+de modo que para $p>p^{*}$ la cota de Shor-Preskill de la Ecuación~\eqref{eq:shor}
+predice tasa nula sin corrección de errores.
 
 \subsection{Corrección de errores cuánticos}
+\label{sec:qec}
 
 La corrección de errores en el dominio cuántico no puede apoyarse en la
 redundancia clásica ingenua, pues el teorema de no-clonación impide copiar un
-estado arbitrario. La solución consiste en codificar un qubit lógico en un
+estado arbitrario.
+
+\begin{teorema}[No-clonación]
+\label{teo:no-clonacion}
+No existen una transformación unitaria $U$ sobre $\mathcal{H}\otimes\mathcal{H}$
+ni un estado auxiliar normalizado $|a\rangle$ tales que, para todo
+$|\psi\rangle\in\mathcal{H}$,
+\begin{equation}
+U\left(|\psi\rangle\otimes|a\rangle\right)=|\psi\rangle\otimes|\psi\rangle.
+\label{eq:clonacion}
+\end{equation}
+\end{teorema}
+\begin{proof}
+Sin pérdida de generalidad se toma $|a\rangle=|0\rangle$. Aplicando la hipótesis
+a los estados de la base $|0\rangle$ y $|1\rangle$:
+\begin{equation}
+U|00\rangle=|00\rangle,\qquad U|10\rangle=|11\rangle.
+\label{eq:clonacion-base}
+\end{equation}
+Para un estado normalizado genérico
+$|\psi\rangle=\alpha|0\rangle+\beta|1\rangle$, con
+$|\alpha|^2+|\beta|^2=1$, la linealidad de $U$ implica
+\begin{equation}
+U\left(|\psi\rangle|0\rangle\right)=\alpha|00\rangle+\beta|11\rangle.
+\label{eq:clonacion-lineal}
+\end{equation}
+Si $U$ clonara, el resultado debería ser
+\begin{equation}
+|\psi\rangle|\psi\rangle
+=\alpha^2|00\rangle+\alpha\beta|01\rangle
++\beta\alpha|10\rangle+\beta^2|11\rangle.
+\label{eq:clonacion-esperada}
+\end{equation}
+La igualdad de las Ecuaciones~\eqref{eq:clonacion-lineal} y
+\eqref{eq:clonacion-esperada} para todo $\alpha,\beta$ exige, comparando los
+coeficientes en la base ortonormal
+$\{|00\rangle,|01\rangle,|10\rangle,|11\rangle\}$,
+\begin{equation}
+\alpha=\alpha^2,\qquad \beta=\beta^2,\qquad \alpha\beta=0.
+\label{eq:clonacion-coef}
+\end{equation}
+La condición $\alpha\beta=0$ obliga a que $\alpha=0$ o $\beta=0$; junto con la
+normalización, solo sobreviven $|\psi\rangle=|0\rangle$ y
+$|\psi\rangle=|1\rangle$ (salvo fase global). Para cualquier superposición con
+$\alpha\beta\ne0$, por ejemplo $\alpha=\beta=1/\sqrt{2}$, las
+Ecuaciones~\eqref{eq:clonacion-lineal} y \eqref{eq:clonacion-esperada} difieren
+en el coeficiente de $|01\rangle$ ($0$ frente a $1/2$). Contradicción.
+\end{proof}
+
+La solución consiste en codificar un qubit lógico en un
 subespacio de un sistema de mayor dimensión —un «rincón» reservado del espacio de
 estados, donde se aloja la información válida—, de manera que los errores
 localizados conduzcan al estado fuera de ese subespacio y puedan detectarse sin
@@ -423,6 +767,21 @@ almacenado. La medición de sus generadores proporciona el \textbf{síndrome}, u
 conjunto de bits que funciona como el código de avería de un electrodoméstico:
 indica qué falló y en qué posición, pero no dice para qué se estaba usando el
 aparato \citep{gottesman1997}.
+
+\begin{definicion}[Subgrupo estabilizador]
+\label{def:estabilizador}
+Sea $\mathcal{P}_n=\langle iI,X_1,Z_1,\ldots,X_n,Z_n\rangle$ el grupo de Pauli de
+$n$ qubits. Un subgrupo abeliano $S\subset\mathcal{P}_n$ que no contiene $-I$ se
+denomina \textbf{subgrupo estabilizador}. El subespacio de código asociado es
+\begin{equation}
+\mathcal{C}(S)=\left\{|\psi\rangle\in(\mathbb{C}^2)^{\otimes n}:\
+g|\psi\rangle=|\psi\rangle\ \text{para todo }g\in S\right\}.
+\label{eq:estabilizador}
+\end{equation}
+Si $S$ está generado por $n-k$ operadores independientes $g_1,\ldots,g_{n-k}$ que
+conmutan entre sí, entonces $\dim\mathcal{C}(S)=2^k$ y el código codifica $k$
+qubits lógicos.
+\end{definicion}
 
 Sobre ese formalismo se construyeron los códigos CSS, que combinan códigos
 clásicos para la protección frente a errores de bit y de fase —dos familias de
@@ -447,17 +806,235 @@ y su estabilizador está generado por los operadores $g_i = Z_iZ_{i+1}$, con
 $i = 1, \ldots, n-1$. La medición de esos generadores produce un síndrome de
 $n-1$ bits que identifica el qubit afectado por un error de bit, tras lo cual se
 aplica la corrección correspondiente y se decodifica por votación mayoritaria
-\citep{nielsen2010}. El código corrige hasta $t = \lfloor (n-1)/2 \rfloor$
-errores de bit y, bajo el supuesto de errores independientes con probabilidad
-$q$ por qubit físico, su probabilidad de fallo lógico es
+\citep{nielsen2010}.
+
+Para $n=3$, un estado lógico arbitrario es
+\begin{equation}
+|\psi_L\rangle=\alpha|000\rangle+\beta|111\rangle,
+\qquad |\alpha|^2+|\beta|^2=1.
+\label{eq:repeticion-superposicion}
+\end{equation}
+La codificación no contradice el Teorema~\ref{teo:no-clonacion}: no produce dos
+copias de $\alpha|0\rangle+\beta|1\rangle$, sino un estado entrelazado. En
+efecto, la matriz de densidad reducida del primer qubit es
+\begin{equation}
+\rho_1=\mathrm{Tr}_{23}\left(|\psi_L\rangle\langle\psi_L|\right)
+=|\alpha|^2|0\rangle\langle0|+|\beta|^2|1\rangle\langle1|
+=\begin{pmatrix}|\alpha|^2&0\\0&|\beta|^2\end{pmatrix},
+\label{eq:codificacion-parcial}
+\end{equation}
+porque los términos cruzados cumplen
+$\mathrm{Tr}_{23}(|000\rangle\langle111|)
+=|0\rangle\langle1|\,\mathrm{Tr}(|0\rangle\langle1|)^2=0$.
+La Ecuación~\eqref{eq:codificacion-parcial} no conserva la fase relativa entre
+$\alpha$ y $\beta$; para la superposición equitativa
+$\alpha=\beta=1/\sqrt{2}$ se obtiene $\rho_1=I/2$, el estado máximamente
+mezclado. La información lógica reside en las correlaciones entre los tres
+qubits, no en una copia local. El circuito de la
+Figura~\ref{fig:codificacion} implementa la operación con dos compuertas CNOT.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.0cm,y=-1.0cm]
+  \node[anchor=east] at (-0.10,0) {$|\psi\rangle$};
+  \node[anchor=east] at (-0.10,1) {$|0\rangle$};
+  \node[anchor=east] at (-0.10,2) {$|0\rangle$};
+  \draw[thick] (0,0) -- (4.2,0);
+  \draw[thick] (0,1) -- (4.2,1);
+  \draw[thick] (0,2) -- (4.2,2);
+  % Primera CNOT: control en el qubit 1, objetivo en el qubit 2
+  \fill (1.4,0) circle (0.07);
+  \draw[thick] (1.4,0) -- (1.4,1.16);
+  \draw[thick] (1.4,1) circle (0.16);
+  \draw[thick] (1.24,1) -- (1.56,1);
+  % Segunda CNOT: control en el qubit 1, objetivo en el qubit 3
+  \fill (2.9,0) circle (0.07);
+  \draw[thick] (2.9,0) -- (2.9,2.16);
+  \draw[thick] (2.9,2) circle (0.16);
+  \draw[thick] (2.74,2) -- (3.06,2);
+  \node[anchor=west] at (4.25,1) {$\alpha|000\rangle+\beta|111\rangle$};
+\end{tikzpicture}
+\caption{Circuito de codificación del código de repetición de tres qubits mediante dos compuertas CNOT.}
+\label{fig:codificacion}
+
+\par\vspace{0.15cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} El primer qubit actúa como control y los otros dos como objetivos. La operación copia el valor en la base computacional, pero no clona una superposición arbitraria, como establece el Teorema~\ref{teo:no-clonacion}. Elaboración propia.
+\end{minipage}
+\end{figure}
+
+Bajo el supuesto de que cada qubit físico sufre un error de bit $X$ de forma
+independiente con probabilidad $q$, la probabilidad de un patrón concreto con
+$k$ errores es $q^k(1-q)^{n-k}$, y existen $\binom{n}{k}$ patrones de ese peso.
+Por tanto, el número $K$ de qubits invertidos sigue una distribución binomial:
+\begin{equation}
+P(K=k)=\binom{n}{k}q^k(1-q)^{n-k},\qquad k=0,1,\ldots,n.
+\label{eq:binomial}
+\end{equation}
+La votación por mayoría falla cuando $K>n/2$; para $n$ impar esto equivale a
+$k\ge(n+1)/2=\lceil n/2\rceil$. Sumando la Ecuación~\eqref{eq:binomial} sobre
+esos valores se obtiene la probabilidad de fallo lógico
 \begin{equation}
 P_{\text{fallo}}(n,q) = \sum_{k=\lceil n/2 \rceil}^{n} \binom{n}{k}
 q^{k}(1-q)^{n-k}.
 \label{eq:fallo}
 \end{equation}
+La distancia del código de repetición es $d=n$, de modo que corrige hasta
+\begin{equation}
+t=\left\lfloor\frac{d-1}{2}\right\rfloor=\left\lfloor\frac{n-1}{2}\right\rfloor
+\label{eq:t}
+\end{equation}
+errores de bit ($t=1,2,3$ para $n=3,5,7$). En particular, para $n=3$,
+\begin{equation}
+P_{\text{fallo}}(3,q)
+=\binom{3}{2}q^2(1-q)+\binom{3}{3}q^3
+=3q^2(1-q)+q^3.
+\label{eq:fallo-3}
+\end{equation}
 Esta expresión constituye el modelo analítico de referencia del código; su
 contraste con los valores obtenidos por la implementación se presenta en el
-Capítulo III. Cabe precisar que el código de repetición protege únicamente
+Capítulo III.
+
+Para el código de repetición de $n=3$, los generadores del estabilizador son
+\begin{equation}
+g_1=Z_1Z_2,\qquad g_2=Z_2Z_3.
+\label{eq:generadores-3}
+\end{equation}
+Ambos conmutan, como se comprueba usando $Z_2^2=I$ y la conmutación de
+operadores de Pauli sobre qubits distintos:
+\begin{equation}
+g_1g_2=Z_1Z_2Z_2Z_3=Z_1Z_3=Z_2Z_3Z_1Z_2=g_2g_1,
+\label{eq:generadores-conmutan}
+\end{equation}
+de modo que $[g_1,g_2]=0$; en general, $[g_i,g_j]=0$ para todo $i,j$. Además,
+$g_i^\dagger=g_i$ y $g_i^2=I$, por lo que sus autovalores son $\pm1$. El espacio
+de código es el autoespacio simultáneo de autovalor $+1$:
+\begin{equation}
+g_1|\psi_L\rangle=|\psi_L\rangle,\qquad
+g_2|\psi_L\rangle=|\psi_L\rangle.
+\label{eq:autoespacio}
+\end{equation}
+En efecto, $Z_1Z_2|000\rangle=|000\rangle$ y
+$Z_1Z_2|111\rangle=(-1)(-1)|111\rangle=|111\rangle$, y lo mismo vale para
+$g_2$; por ello $|0_L\rangle$ y $|1_L\rangle$ de la Ecuación~\eqref{eq:codigo}
+generan un subespacio de dimensión dos. La independencia de $g_1$ y $g_2$ y la
+Ecuación~\eqref{eq:estabilizador} confirman que
+$\dim\mathcal{C}(S)=2^{3-2}=2$: el código codifica un qubit lógico.
+
+Un error $X_k$ anticonmuta con $Z_k$ y conmuta con $Z_j$ para $j\ne k$; por
+tanto, conjuga cada generador según
+\begin{equation}
+X_k g_i X_k=
+\begin{cases}
+-g_i, & \text{si } Z_k \text{ aparece en } g_i,\\
++g_i, & \text{en otro caso}.
+\end{cases}
+\label{eq:error-sindrome}
+\end{equation}
+Se define el bit de síndrome $s_i=0$ si el error conmuta con $g_i$ y $s_i=1$ si
+anticonmuta; equivalentemente, $s_i$ es el bit tal que $g_i$ actúa sobre el
+estado erróneo con autovalor $(-1)^{s_i}$. La Tabla~\ref{tab:sindromes} enumera
+los $2^3=8$ patrones de error de Pauli $X$ para $n=3$, clasificados por peso.
+
+\begin{table}[H]
+\centering
+\caption{Patrones de error y síndromes del código de repetición de tres qubits.}
+\label{tab:sindromes}
+\footnotesize
+\begin{tabular}{@{}cccccl@{}}
+\toprule
+Patrón de error & Peso & $g_1=Z_1Z_2$ & $g_2=Z_2Z_3$ & Síndrome $(s_1,s_2)$ & Clase \\
+\midrule
+$I$ & 0 & $+$ & $+$ & $(0,0)$ & Trivial \\
+$X_1$ & 1 & $-$ & $+$ & $(1,0)$ & Corregible \\
+$X_2$ & 1 & $-$ & $-$ & $(1,1)$ & Corregible \\
+$X_3$ & 1 & $+$ & $-$ & $(0,1)$ & Corregible \\
+$X_1X_2$ & 2 & $+$ & $-$ & $(0,1)$ & Ambiguo con $X_3$ \\
+$X_1X_3$ & 2 & $-$ & $-$ & $(1,1)$ & Ambiguo con $X_2$ \\
+$X_2X_3$ & 2 & $-$ & $+$ & $(1,0)$ & Ambiguo con $X_1$ \\
+$X_1X_2X_3$ & 3 & $+$ & $+$ & $(0,0)$ & Ambiguo con $I$ \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} El signo $+$ indica conmutación con el generador (autovalor $+1$ del estabilizador) y $-$ anticonmutación (autovalor $-1$). Con $n-1=2$ bits de síndrome solo existen $2^2=4$ clases para $2^3=8$ patrones: los errores de peso 2 comparten clase con su error complementario de peso 1 y el de peso 3 con el trivial. Elaboración propia.
+\end{minipage}
+\end{table}
+
+La tabla muestra que el código asigna síndromes distintos a
+$I,X_1,X_2,X_3$ y corrige, por tanto, todos los errores de peso menor o igual a
+uno. En cambio, los patrones de peso dos producen el síndrome del qubit
+complementario y el de peso tres produce el síndrome trivial, de modo que no son
+corregibles de forma unívoca: el síndrome tiene $n-1$ bits y solo puede
+distinguir $2^{n-1}$ clases.
+
+Los operadores lógicos del código son
+\begin{equation}
+\bar{Z}=Z_1Z_2Z_3,\qquad \bar{X}=X_1X_2X_3.
+\label{eq:logicos}
+\end{equation}
+Cada $g_i$ es producto de dos $Z$; como $Z_j^2=I$ y las $Z$ de qubits distintos
+conmutan, $\bar{Z}$ conmuta con $g_i$. Para $\bar{X}$, cada $X_j$ anticonmuta
+con $Z_j$ y conmuta con $Z_k$ si $j\ne k$; al mover $g_i=Z_iZ_{i+1}$ a través de
+$\bar{X}=X_1X_2X_3$ aparecen exactamente dos anticonmutaciones (las de $X_i$ y
+$X_{i+1}$), cuyo signo neto es $(-1)^2=+1$. Por tanto,
+\begin{equation}
+[g_i,\bar{Z}]=0,\qquad [g_i,\bar{X}]=0,\qquad i=1,\ldots,n-1.
+\label{eq:logicos-conmutan}
+\end{equation}
+En consecuencia, los operadores lógicos preservan el subespacio de código y la
+medición del estabilizador no revela ni modifica el valor lógico:
+$\bar{Z}|0_L\rangle=|0_L\rangle$, $\bar{Z}|1_L\rangle=-|1_L\rangle$,
+$\bar{X}|0_L\rangle=|1_L\rangle$ y $\bar{X}|1_L\rangle=|0_L\rangle$.
+
+La medición de cada generador se formula como una medición proyectiva. Como
+$g_i=g_i^\dagger$ y $g_i^2=I$, sus autovalores son $\pm1$ y los proyectores
+sobre los autoespacios correspondientes son
+\begin{equation}
+P_i^{(+)}=\frac{I+g_i}{2},\qquad
+P_i^{(-)}=\frac{I-g_i}{2}.
+\label{eq:proyectores-estabilizador}
+\end{equation}
+Estos operadores satisfacen $P_i^{(+)}+P_i^{(-)}=I$,
+$(P_i^{(\pm)})^2=P_i^{(\pm)}$ y $P_i^{(+)}P_i^{(-)}=0$, por lo que definen una
+medida proyectiva completa. Para todo estado del código,
+$g_i|\psi_L\rangle=|\psi_L\rangle$, de modo que
+\begin{equation}
+P_i^{(+)}|\psi_L\rangle=|\psi_L\rangle,\qquad
+P_i^{(-)}|\psi_L\rangle=0.
+\label{eq:proyectores-code}
+\end{equation}
+Así, la medición devuelve $+1$ con probabilidad $1$ y deja el estado inalterado.
+Si el estado es $E|\psi_L\rangle$, con un error de Pauli definido $E$ y síndrome
+$s=(s_1,\ldots,s_{n-1})$, entonces
+$g_iE|\psi_L\rangle=(-1)^{s_i}E|\psi_L\rangle$: el resultado $+1$ ocurre con
+probabilidad $1$ si $s_i=0$ y $-1$ con probabilidad $1$ si $s_i=1$. El estado
+colapsa al sector de síndrome $s$ conservando la combinación
+$\alpha|000\rangle+\beta|111\rangle$ multiplicada por $E$, que se restaura
+aplicando $E^\dagger=E$.
+
+Por último, el código de repetición no detecta errores de fase. Para cualquier
+$k$,
+\begin{equation}
+Z_k\,g_i\,Z_k=g_i,
+\label{eq:z-invisible}
+\end{equation}
+pues $Z$ conmuta con $Z$ y $Z_k^2=I$; el síndrome de $Z_k$ es
+$(0,\ldots,0)$, idéntico al de ausencia de error. Sin embargo, el error no es
+inofensivo: sobre el estado lógico de la
+Ecuación~\eqref{eq:repeticion-superposicion},
+\begin{equation}
+Z_1|\psi_L\rangle
+=Z_1\left(\alpha|000\rangle+\beta|111\rangle\right)
+=\alpha|000\rangle-\beta|111\rangle
+=\bar{Z}|\psi_L\rangle,
+\label{eq:z-logico}
+\end{equation}
+y, como $Z_1=\bar{Z}g_2$, todo error $Z_k$ actúa como un error lógico de fase
+que el estabilizador no puede distinguir del estado sin error. El código no
+asigna síndrome a ese error y no puede corregirlo; su distancia respecto de
+errores $Z$ es $1$. Cabe precisar que el código de repetición protege únicamente
 frente a errores de bit, por lo que su aplicación en BB84 exige considerar por
 separado el efecto de los errores de fase.
 
@@ -474,6 +1051,19 @@ R_{\text{efectiva}}(p,n)
 = \frac{1}{n}\left[1 - 2H_2\left(\text{QBER}_{\text{QEC}}(p,n)\right)\right].
 \label{eq:efectiva}
 \end{equation}
+
+Formalmente, si $\eta(n)=1/n$ es el factor de eficiencia y
+\begin{equation}
+R_{\mathrm{bruta}}(p,n)
+=1-2H_2\left(\mathrm{QBER}_{\mathrm{QEC}}(p,n)\right)
+\label{eq:bruta-qec}
+\end{equation}
+es la cota de Shor-Preskill de la Ecuación~\eqref{eq:shor} evaluada en el QBER
+residual, entonces $R_{\text{efectiva}}(p,n)=\eta(n)R_{\mathrm{bruta}}(p,n)$,
+que coincide con la Ecuación~\eqref{eq:efectiva}. La condición
+$R_{\mathrm{bruta}}>0$ equivale a
+$\mathrm{QBER}_{\mathrm{QEC}}<\mathrm{QBER}^{*}\approx0.1100$; cuando el corchete
+es negativo, la tasa física se trunca a cero.
 
 Este compromiso (\textit{trade-off}) admite una imagen intuitiva: la de
 \textbf{contratar guardias de seguridad} para proteger un edificio. Si el barrio
@@ -496,6 +1086,278 @@ rendimiento. Para un nivel de ruido bajo, la corrección aporta una mejora
 marginal que no compensa el costo; para un nivel de ruido alto, la corrección
 resulta imprescindible porque sin ella la tasa bruta se anula. Entre ambos
 extremos debe existir un tamaño de código que maximice el producto.
+
+El óptimo puede caracterizarse formalmente. Para $n$ impar, el QBER residual
+modelado por la votación mayoritaria es decreciente en $n$ mientras $q<1/2$
+—véase la Ecuación~\eqref{eq:fallo}—, de modo que la protección
+$R_{\mathrm{bruta}}(p,n)$ es débilmente creciente en $n$; en cambio, el factor
+$\eta(n)=1/n$ es estrictamente decreciente. Definiendo
+\begin{equation}
+n^{*}(p)=\arg\max_{n\in\{1,3,5,7\}} R_{\text{efectiva}}(p,n),
+\label{eq:noptimo}
+\end{equation}
+el tamaño $n'$ supera a $n$ si y solo si
+\begin{equation}
+\frac{R_{\mathrm{bruta}}(p,n')}{R_{\mathrm{bruta}}(p,n)}>\frac{n'}{n}.
+\label{eq:cruce}
+\end{equation}
+Como $R_{\mathrm{bruta}}\le1$, la Ecuación~\eqref{eq:cruce} exige
+$R_{\mathrm{bruta}}(p,n)<n/n'$: el código mayor solo compensa su costo cuando la
+protección del código menor ya se ha degradado lo suficiente. En el límite
+$p\to0$, $\mathrm{QBER}_{\mathrm{QEC}}\to0$, $R_{\mathrm{bruta}}\to1$ y
+$R_{\text{efectiva}}\to1/n$, que se maximiza en $n=1$; en el otro extremo,
+cuando $p$ supera $p^{*}$ de la Ecuación~\eqref{eq:umbral-p}, el código $n=1$
+tiene $R_{\mathrm{bruta}}\le0$ y solo los códigos con $n>1$ que mantengan
+$\mathrm{QBER}_{\mathrm{QEC}}<\mathrm{QBER}^{*}$ conservan tasa positiva. Entre
+ambos regímenes, el cruce de las curvas define un $n^{*}(p)$ interior que
+depende de $p$.
+
+\subsection{Canales cuánticos y ecuación de Kraus}
+\label{sec:kraus}
+
+La evolución de un qubit que interactúa con un entorno no es unitaria sobre el
+qubit solo, pero sí es lineal y preserva la estructura de la matriz de densidad.
+Un \textbf{mapa completamente positivo y preservador de la traza} (CPTP)
+formaliza esa evolución \citep{nielsen2010}.
+
+\begin{definicion}[Canal cuántico CPTP]
+\label{def:canal}
+Un canal cuántico es un mapa lineal
+$\mathcal{E}:\mathcal{L}(\mathcal{H}_A)\to\mathcal{L}(\mathcal{H}_B)$ entre
+operadores sobre espacios de Hilbert que satisface:
+\begin{enumerate}
+    \item \textbf{Preservación de la traza:}
+    $\mathrm{Tr}[\mathcal{E}(\rho)]=\mathrm{Tr}(\rho)$ para todo operador de
+    traza uno (equivalentemente, $\mathrm{Tr}\circ\mathcal{E}=\mathrm{Tr}$).
+    \item \textbf{Completamente positivo:} para todo sistema de referencia $R$ de
+    dimensión finita y todo operador positivo semidefinido $\rho_{RA}$, se cumple
+    $(\mathcal{I}_R\otimes\mathcal{E})(\rho_{RA})\ge0$.
+\end{enumerate}
+La positividad simple, $\rho\ge0\Rightarrow\mathcal{E}(\rho)\ge0$, no basta: la
+completa positividad exige que el mapa siga siendo positivo al actuar sobre una
+parte de un sistema entrelazado.
+\end{definicion}
+
+\begin{teorema}[Representación de Kraus]
+\label{teo:kraus}
+Todo canal cuántico CPTP
+$\mathcal{E}:\mathcal{L}(\mathcal{H}_A)\to\mathcal{L}(\mathcal{H}_B)$ admite
+una representación
+\begin{equation}
+\mathcal{E}(\rho)=\sum_{i=1}^{m}K_i\rho K_i^\dagger,
+\label{eq:kraus}
+\end{equation}
+donde los operadores de Kraus $K_i:\mathcal{H}_A\to\mathcal{H}_B$ satisfacen la
+condición de completitud
+\begin{equation}
+\sum_{i=1}^{m}K_i^\dagger K_i=I_A.
+\label{eq:kraus-completitud}
+\end{equation}
+Existe una representación con
+$m\le(\dim\mathcal{H}_A)(\dim\mathcal{H}_B)$; los operadores $K_i$ no son
+únicos.
+\end{teorema}
+\begin{proof}
+Por la dilatación de Stinespring, existe un espacio de entorno $\mathcal{H}_E$,
+un estado normalizado $|0_E\rangle$ y una isometría $U_{AE}$, extensible a una
+unitaria sobre $\mathcal{H}_A\otimes\mathcal{H}_E$, tales que
+\begin{equation}
+\mathcal{E}(\rho)=\mathrm{Tr}_E\left[
+U_{AE}\left(\rho\otimes|0_E\rangle\langle0_E|\right)U_{AE}^\dagger
+\right].
+\label{eq:stinespring}
+\end{equation}
+Sea $\{|i_E\rangle\}_{i=1}^{m}$ una base ortonormal de $\mathcal{H}_E$ y se
+define
+\begin{equation}
+K_i=\left(I_B\otimes\langle i_E|\right)
+U_{AE}\left(I_A\otimes|0_E\rangle\right).
+\label{eq:kraus-def}
+\end{equation}
+Insertando la relación de completitud
+$\sum_i|i_E\rangle\langle i_E|=I_E$ en la traza parcial de la
+Ecuación~\eqref{eq:stinespring} se obtiene
+\begin{equation}
+\mathcal{E}(\rho)=\sum_{i=1}^{m}K_i\rho K_i^\dagger.
+\label{eq:kraus-deduccion}
+\end{equation}
+La preservación de la traza se sigue de $U_{AE}^\dagger U_{AE}=I$ y de la misma
+completitud:
+\begin{equation}
+\sum_i K_i^\dagger K_i
+=\left(I_A\otimes\langle0_E|\right)U_{AE}^\dagger U_{AE}
+\left(I_A\otimes|0_E\rangle\right)=I_A.
+\label{eq:kraus-traza}
+\end{equation}
+La completa positividad es inmediata: para todo $d$ y todo operador positivo
+$\rho_{RA}$, cada término
+$(I_R\otimes K_i)\rho_{RA}(I_R\otimes K_i)^\dagger$ es positivo semidefinido.
+\end{proof}
+
+\subsection{El canal depolarizante}
+\label{sec:depol}
+
+El canal depolarizante de la Ecuación~\eqref{eq:canal} admite la representación
+de Kraus con cuatro operadores:
+\begin{equation}
+K_0=\sqrt{1-p}\,I,\qquad
+K_1=\sqrt{\frac{p}{3}}\,X,\qquad
+K_2=\sqrt{\frac{p}{3}}\,Y,\qquad
+K_3=\sqrt{\frac{p}{3}}\,Z,
+\label{eq:kraus-depol}
+\end{equation}
+con $0\le p\le1$. La Tabla~\ref{tab:kraus} resume su interpretación. La condición
+de completitud de la Ecuación~\eqref{eq:kraus-completitud} se verifica usando
+$X^2=Y^2=Z^2=I$ de la Ecuación~\eqref{eq:pauli-anticom}:
+\begin{equation}
+\sum_{i=0}^{3}K_i^\dagger K_i
+=(1-p)I+\frac{p}{3}\left(X^2+Y^2+Z^2\right)
+=(1-p)I+pI=I.
+\label{eq:depol-completitud}
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Operadores de Kraus del canal depolarizante y su interpretación.}
+\label{tab:kraus}
+\footnotesize
+\begin{tabular}{@{}cl>{\raggedright\arraybackslash}p{5.2cm}l@{}}
+\toprule
+Índice & Operador $K_i$ & Efecto sobre $\rho$ & Probabilidad \\
+\midrule
+$0$ & $\sqrt{1-p}\,I$ & Deja el estado intacto & $1-p$ \\
+$1$ & $\sqrt{p/3}\,X$ & Invierte el bit & $p/3$ \\
+$2$ & $\sqrt{p/3}\,Y$ & Invierte el bit y la fase & $p/3$ \\
+$3$ & $\sqrt{p/3}\,Z$ & Invierte la fase & $p/3$ \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} La probabilidad de cada rama es $\mathrm{Tr}(K_i^\dagger K_i\rho)$, igual al cuadrado del coeficiente de $K_i$ porque $\mathrm{Tr}(\rho)=1$. La suma de las cuatro probabilidades es $(1-p)+3(p/3)=1$. Elaboración propia.
+\end{minipage}
+\end{table}
+
+Al sustituir los operadores de la Ecuación~\eqref{eq:kraus-depol} en la
+representación de Kraus de la Ecuación~\eqref{eq:kraus} se recupera la acción de
+la Ecuación~\eqref{eq:canal}; la Ecuación~\eqref{eq:depol-completitud} garantiza
+que el mapa preserva la traza y la forma de Kraus garantiza la completa
+positividad para todo $p\in[0,1]$.
+
+Para obtener la acción sobre el vector de Bloch se usa la identidad de
+conjugación de Pauli:
+\begin{equation}
+\sigma_i\sigma_j\sigma_i=
+\begin{cases}
++\sigma_j, & i=j,\\
+-\sigma_j, & i\ne j,
+\end{cases}
+\qquad \sigma_i,\sigma_j\in\{X,Y,Z\},
+\label{eq:pauli-conjugacion}
+\end{equation}
+que se deduce de $\sigma_i^2=I$ y del anticonmutador nulo de la
+Ecuación~\eqref{eq:pauli-anticom}. Escribiendo
+$\rho=\frac{1}{2}(I+\vec{r}\cdot\vec{\sigma})$ y aplicando la
+Ecuación~\eqref{eq:canal},
+\begin{equation}
+\sum_{i\in\{x,y,z\}}\sigma_i
+\left(I+\vec{r}\cdot\vec{\sigma}\right)\sigma_i
+=3I-\vec{r}\cdot\vec{\sigma},
+\label{eq:suma-pauli}
+\end{equation}
+pues cada componente $r_j\sigma_j$ recibe un signo $+$ del término $i=j$ y dos
+signos $-$ de los términos $i\ne j$, es decir,
+$(1-2)r_j\sigma_j=-r_j\sigma_j$. Por tanto,
+\begin{equation}
+\mathcal{E}(\rho)
+=(1-p)\rho+\frac{p}{3}\cdot\frac{1}{2}\left(3I-\vec{r}\cdot\vec{\sigma}\right)
+=\frac{1}{2}\left[I+\left(1-\frac{4p}{3}\right)\vec{r}\cdot\vec{\sigma}\right],
+\label{eq:depol-bloch-calc}
+\end{equation}
+de donde
+\begin{equation}
+\vec{r}\longmapsto\vec{r}'=\left(1-\frac{4p}{3}\right)\vec{r}.
+\label{eq:depol-bloch}
+\end{equation}
+El factor $\lambda=1-4p/3$ contrae isotrópicamente la esfera de Bloch:
+$\lambda=1$ para $p=0$, $\lambda=0$ para $p=3/4$ (el estado queda en el centro
+$\rho=I/2$) y $\lambda<0$ para $p>3/4$ (el vector se invierte, aunque el mapa
+sigue siendo CPTP). En el rango de interés $0\le p\le0.30$ se tiene $\lambda>0$.
+
+\subsection{Deducción de \texorpdfstring{$\mathrm{QBER}=2p/3$}{QBER=2p/3}}
+\label{sec:qber-derivacion}
+
+Se deduce la Ecuación~\eqref{eq:qber} paso a paso en las dos bases. En la base
+$Z$, Alice prepara el estado lógico $0$ como
+\begin{equation}
+\rho_0=|0\rangle\langle0|=\frac{1}{2}(I+Z)
+=\begin{pmatrix}1&0\\0&0\end{pmatrix}.
+\label{eq:rho-cero}
+\end{equation}
+Aplicando la forma de Kraus del canal depolarizante con los operadores de la
+Ecuación~\eqref{eq:kraus-depol} y usando $X|0\rangle=|1\rangle$,
+$Y|0\rangle=i|1\rangle$ y $Z|0\rangle=|0\rangle$, se obtiene
+\begin{equation}
+\mathcal{E}(\rho_0)
+=(1-p)|0\rangle\langle0|
++\frac{p}{3}\left(|1\rangle\langle1|+|1\rangle\langle1|
++|0\rangle\langle0|\right)
+=\left(1-\frac{2p}{3}\right)|0\rangle\langle0|
++\frac{2p}{3}|1\rangle\langle1|.
+\label{eq:depol-cero}
+\end{equation}
+La probabilidad de medir $1$, es decir, de obtener el resultado opuesto al bit
+preparado, es
+\begin{equation}
+P(1)=\langle1|\mathcal{E}(\rho_0)|1\rangle
+=\mathrm{Tr}\left(|1\rangle\langle1|\mathcal{E}(\rho_0)\right)
+=\frac{2p}{3}.
+\label{eq:prob-uno-z}
+\end{equation}
+Para el estado inicial $|1\rangle$ el cálculo es simétrico y conduce a
+$P(0)=2p/3$. El mismo resultado se obtiene desde la
+Ecuación~\eqref{eq:depol-bloch}: el vector de Bloch inicial
+$\vec{r}=(0,0,1)$ se transforma en $\vec{r}'=(0,0,1-4p/3)$ y, usando la
+Ecuación~\eqref{eq:bloch-probabilidad} con $\hat{n}=(0,0,1)$,
+\begin{equation}
+P(1)=\frac{1-\vec{r}'\cdot\hat{n}}{2}
+=\frac{1-\left(1-\frac{4p}{3}\right)}{2}
+=\frac{2p}{3}.
+\label{eq:prob-uno-bloch}
+\end{equation}
+En la base $X$, el bit $0$ se codifica como $|+\rangle$:
+\begin{equation}
+\rho_+=|+\rangle\langle+|=\frac{1}{2}(I+X)
+=\frac{1}{2}\begin{pmatrix}1&1\\1&1\end{pmatrix}.
+\label{eq:rho-mas}
+\end{equation}
+Las acciones de los operadores de Pauli son $X|+\rangle=|+\rangle$,
+$Z|+\rangle=|-\rangle$ y $Y|+\rangle=-i|-\rangle$, de modo que
+$Y|+\rangle\langle+|Y=|-\rangle\langle-|$ y
+$Z|+\rangle\langle+|Z=|-\rangle\langle-|$. Por tanto,
+\begin{equation}
+\mathcal{E}(\rho_+)
+=(1-p)|+\rangle\langle+|
++\frac{p}{3}\left(|+\rangle\langle+|+|-\rangle\langle-|
++|-\rangle\langle-|\right)
+=\left(1-\frac{2p}{3}\right)|+\rangle\langle+|
++\frac{2p}{3}|-\rangle\langle-|.
+\label{eq:depol-mas}
+\end{equation}
+La probabilidad de medir $|-\rangle$ en la base $X$, que corresponde al bit
+opuesto a $0$, es
+\begin{equation}
+P(-)=\langle-|\mathcal{E}(\rho_+)|-\rangle=\frac{2p}{3}.
+\label{eq:prob-menos-x}
+\end{equation}
+Equivalentemente, el vector de Bloch inicial $\vec{r}=(1,0,0)$ se contrae a
+$\vec{r}'=(1-4p/3,0,0)$ y la probabilidad de obtener $-1$ al medir $X$ es
+$(1-\vec{r}'\cdot\hat{n}_X)/2=2p/3$, con $\hat{n}_X=(1,0,0)$. La simetría entre
+ambas bases es consecuencia de que el canal depolarizante es covariante bajo el
+grupo de Pauli y contrae por igual las tres componentes del vector de Bloch. En
+los dos casos la probabilidad de discrepancia entre el bit preparado y el medido
+es $2p/3$; por tanto, el QBER promedio sobre las bases cribadas coincide con la
+Ecuación~\eqref{eq:qber}.
 
 La literatura reciente ha abordado distintos componentes de este problema, pero
 no la determinación sistemática del óptimo. \citet{jha2024} propusieron integrar
@@ -530,11 +1392,16 @@ Zheng et al. (2024) & Evaluación del desempeño de códigos QEC & Métrica de f
 \addlinespace
 Matsui y Kaneko (2025) & Códigos QEC asistidos por entrelazamiento & Códigos cuasi-cíclicos con duales complementarios, con propiedades ante la fuga por síndromes & No se evalúa en BB84 ni se cuantifica el costo en qubits \\
 \addlinespace
-Acharya et al. (2025) & Corrección de errores en hardware superconductor (Google Quantum AI) & Código de superficie con supresión del error lógico bajo el umbral en 105 qubits & Orientado a computación; alto \textit{overhead} y sin análisis de la tasa de clave en QKD \\
+Google Quantum AI and Collaborators (2025) & Corrección de errores en hardware superconductor & Código de superficie con supresión del error lógico bajo el umbral en 105 qubits & Orientado a computación; alto \textit{overhead} y sin análisis de la tasa de clave en QKD \\
 \addlinespace
 Jayachandran y Malathi (2025) & Aplicación de QEC al protocolo BB84 & Validación de la reducción del QBER y del incremento de la tasa de clave & No determina el tamaño de código óptimo ni el efecto sistemático del \textit{overhead} \\
 \bottomrule
 \end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Elaboración propia a partir de los trabajos citados en la tabla.
+\end{minipage}
 \end{table}
 
 Del contraste anterior se desprende un vacío concreto: los trabajos revisados
@@ -548,7 +1415,7 @@ frontera es la que este proyecto se propone determinar.
 En los enlaces de QKD reales el QBER nunca es nulo. La atenuación de la fibra, la
 decoherencia, el desalineamiento de los componentes ópticos y las cuentas oscuras
 de los detectores producen tasas de error que, en condiciones experimentales,
-suelen situarse entre el 1\,\% y el 10\,\% \citep{xu2020, scarani2009}. Esa
+suelen situarse entre el 1\,\% y el 10\,\% \citep{scarani2009, xu2020}. Esa
 magnitud no constituye un detalle instrumental: de ella depende directamente la
 fracción de bits que sobrevive al post-procesamiento. Sustituyendo la
 Ecuación~\eqref{eq:qber} en la Ecuación~\eqref{eq:shor} se obtiene que, sin
@@ -603,7 +1470,7 @@ secreta es inexistente. Si se subdimensiona la corrección, el enlace queda
 inoperante por debajo de su capacidad real; si se sobredimensiona, se incurre en
 un costo innecesario de qubits, tiempo de procesamiento y complejidad de
 medición, recursos particularmente escasos en los procesadores cuánticos
-actuales \citep{preskill2018, fowler2012}. Los destinatarios de una respuesta son
+actuales \citep{fowler2012, preskill2018}. Los destinatarios de una respuesta son
 los diseñadores y operadores de infraestructura de QKD, los responsables de
 especificar requisitos de seguridad en infraestructura crítica y los organismos
 que elaboran guías de migración criptográfica.
@@ -813,6 +1680,11 @@ A continuación, se presenta el modelo del sistema simulado:
 }
 \caption{Modelo del sistema de comunicación BB84 con corrección de errores (QEC).}
 \label{fig:modelo}
+
+\par\vspace{0.15cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Elaboración propia.
+\end{minipage}
 \end{figure}
 
 El diagrama sintetiza el recorrido de la información en la simulación. Alice
@@ -837,7 +1709,7 @@ La aplicación de un código QEC reducirá el QBER, pero el overhead introducido
 
 La matriz de congruencia establece la trazabilidad entre lo que se pregunta, lo
 que se hace y la evidencia con la que se demuestra que se hizo. Cada objetivo
-específico formulado en la Sección~1.5.2 se asocia a una actividad concreta, al
+específico formulado en la Sección~I.5.2 se asocia a una actividad concreta, al
 artefacto verificable que produce y al criterio con el que se considera cumplido;
 de este modo, ningún objetivo queda sin evidencia y ninguna evidencia queda sin
 objetivo que la justifique. La matriz se elaboró antes de la ejecución y se
@@ -869,7 +1741,7 @@ Todas ellas se conservan en el repositorio de evidencias.
 $\mathrm{QBER} = 2p/3$
 & Derivar la representación de Kraus y el QBER analítico; implementarlos en
 \texttt{src/canal.py}
-& Formulación de la Sección~1.2.2; módulo \texttt{canal.py}
+& Formulación de la Sección~I.2.2; módulo \texttt{canal.py}
 & Coincide con la predicción analítica ($p=0.10$ y $|0\rangle$ dan
 $P(0)=0.9333$), con desviación menor que $1\times10^{-3}$ \\
 \addlinespace
@@ -882,7 +1754,7 @@ con $n=1$
 \textbf{OE3.} Implementar el código de repetición para $n=3,5,7$
 & Programar codificación, síndromes ($g_i = Z_iZ_{i+1}$), corrección y
 decodificación; pruebas unitarias
-& Módulo \texttt{qec.py}; pruebas unitarias; tabla de síndromes (Sección~1.2.3)
+& Módulo \texttt{qec.py}; pruebas unitarias; tabla de síndromes (Sección~I.2.3)
 & Con $p=0$ se recupera el 100\,\% de los bits; ante una $X$ inyectada, el
 síndrome localiza el qubit y la corrección lo restituye \\
 \addlinespace
@@ -909,6 +1781,11 @@ del código
 validez ($p$, $n$ y modelo de ruido) \\
 \bottomrule
 \end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Elaboración propia a partir de los objetivos específicos y las actividades del proyecto.
+\end{minipage}
 \end{table}
 
 La lectura horizontal de la tabla permite auditar el proyecto: si un objetivo no
@@ -980,10 +1857,13 @@ resultados pudieran incorporarse al texto a medida que se validaban.
 \textcolor{blue!45}{\rule{14pt}{9pt}}~Investigación \qquad
 \textcolor{orange!50}{\rule{14pt}{9pt}}~Simulación \qquad
 \textcolor{purple!45}{\rule{14pt}{9pt}}~Redacción}
-\caption{Cronograma de actividades del proyecto (agosto--noviembre de 2026). Las
-barras indican el periodo de ejecución de cada actividad y el color, la fase a la
-que pertenece.}
+\caption{Cronograma de actividades del proyecto (agosto--noviembre de 2026).}
 \label{fig:gantt}
+
+\par\vspace{0.15cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Las barras indican el periodo de ejecución de cada actividad y el color, la fase a la que pertenece. Elaboración propia.
+\end{minipage}
 \end{figure}
 
 El cierre de cada fase dejó un entregable verificable: el marco teórico y el
@@ -1009,10 +1889,13 @@ qubits pero ya no puede generar clave.
 \centering
 \includegraphics[width=0.85\textwidth]{../figs/qber_vs_p.png}
 \caption{QBER en función de la probabilidad de error por qubit \(p\), para
-\(n=1\) (sin QEC), \(3\), \(5\) y \(7\). La línea punteada señala el umbral de
-seguridad de BB84 (\(\mathrm{QBER}=0.11\)); por encima de él la tasa de clave
-secreta es nula. Datos: \texttt{data/resultados\_finales.csv}.}
+\(n=1\) (sin QEC), \(3\), \(5\) y \(7\).}
 \label{fig:qber}
+
+\par\vspace{0.15cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} La línea punteada señala el umbral de seguridad de BB84 (\(\mathrm{QBER}=0.11\)); por encima de él la tasa de clave secreta es nula. Datos tomados de \texttt{data/resultados\_finales.csv}.
+\end{minipage}
 \end{figure}
 
 Sin corrección, el QBER crece de forma casi lineal con \(p\), tal como predice la
@@ -1028,7 +1911,7 @@ adverso del barrido, el valor sin corrección es \(0.202\), mientras que con
 
 La interpretación es directa: la corrección de errores no evita que el canal
 dañe los qubits, sino que impide que ese daño se convierta en un error lógico.
-El mecanismo es el de la votación descrito en la Sección~1.2.3: al enviar el
+El mecanismo es el de la votación descrito en la Sección~I.2.3: al enviar el
 mismo valor varias veces y decidir por mayoría, un error aislado no cambia el
 resultado, y se requiere que fallen más de la mitad de las copias para que el
 dato se pierda. Por eso las curvas de color crecen lentamente y la comunicación
@@ -1057,14 +1940,17 @@ superior en todos los regímenes.
 \centering
 \includegraphics[width=0.85\textwidth]{../figs/tasa_efectiva_vs_p.png}
 \caption{Tasa de clave efectiva estimada \(R_{\text{efectiva}}\) en función de
-\(p\) para \(n=1,3,5,7\), calculada con la Ecuación~\eqref{eq:efectiva}. La banda naranja
-señala la región de transición entre la operación sin corrección y el código
-\(n=3\). Datos: \texttt{data/resultados\_finales.csv}.}
+\(p\) para \(n=1,3,5,7\).}
 \label{fig:tasa}
+
+\par\vspace{0.15cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Calculada con la Ecuación~\eqref{eq:efectiva}. La banda naranja señala la región de transición entre la operación sin corrección y el código \(n=3\). Datos tomados de \texttt{data/resultados\_finales.csv}.
+\end{minipage}
 \end{figure}
 
 El comportamiento se explica con la analogía de los guardias de seguridad
-introducida en la Sección~1.2.4. En un barrio tranquilo —un canal con poco
+introducida en la Sección~I.2.4. En un barrio tranquilo —un canal con poco
 ruido— un solo guardia basta y contratar más solo encarece la operación; en un
 barrio peligroso —un canal ruidoso— un guardia resulta insuficiente y el edificio
 queda expuesto. La Figura~\ref{fig:tasa} es exactamente esa disyuntiva: a la
@@ -1111,6 +1997,11 @@ alcanzada \(R_{\text{efectiva}}(p,n^{*})\), para cada nivel de ruido \(p\).}
 0.30 & 7 & 0.0802 & \\
 \bottomrule
 \end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Datos tomados de \texttt{data/n\_optimo.csv}.
+\end{minipage}
 \end{table}
 
 La lectura de la tabla delimita cuatro regímenes. Hasta \(p=0.10\) conviene no
@@ -1138,11 +2029,13 @@ figura puede leerse sin depender del color.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{../figs/mapa_calor.png}
-\caption{Tasa de clave efectiva estimada \(R_{\text{efectiva}}\) en función de \((p,n)\);
-el color más claro indica mayor tasa. La celda más brillante de cada columna
-señala el código óptimo para ese nivel de ruido. Datos:
-\texttt{data/resultados\_finales.csv}.}
+\caption{Tasa de clave efectiva estimada \(R_{\text{efectiva}}\) en función de \((p,n)\).}
 \label{fig:mapa}
+
+\par\vspace{0.15cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} El color más claro indica mayor tasa. La celda más brillante de cada columna señala el código óptimo para ese nivel de ruido. Datos tomados de \texttt{data/resultados\_finales.csv}.
+\end{minipage}
 \end{figure}
 
 La transición de colores cuenta la historia del proyecto. En la primera fila
@@ -1195,9 +2088,7 @@ trivial en las 2000 iteraciones y que la corrección no modificó ningún estado
 \begin{table}[htbp]
 \centering
 \caption{Experimento de control para \(n=3\), \(p=0.15\) y \(N=2000\) bits
-lógicos. Ambos escenarios comparten semilla, estados ruidosos y extracciones
-del decodificador. Datos:
-\texttt{control\_experiment/twin\_control\_experiment.py}.}
+lógicos.}
 \label{tab:control}
 \small
 \begin{tabular}{@{}lccc@{}}
@@ -1211,6 +2102,11 @@ Diferencia A \(-\) B & 0.0000 & 0.0000 & 0 \\
 Referencia sin redundancia (\(n=1\)) & 0.1055 & 0.0069 & 211/2000 \\
 \bottomrule
 \end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Ambos escenarios comparten semilla, estados ruidosos y extracciones del decodificador. Datos tomados de \texttt{control\_experiment/twin\_control\_experiment.py}.
+\end{minipage}
 \end{table}
 
 El resultado tiene una explicación directa. En la base \(Z\), un único error de
@@ -1283,7 +2179,7 @@ es siempre minoría, de modo que ambos caminos conducen a la misma decisión
 (Ecuación~\eqref{eq:control}). La igualdad observada —\(0.0315\) en ambos
 escenarios, con cero correcciones activadas— no es un artefacto del generador
 aleatorio, sino la consecuencia esperada de esa equivalencia. Esto no invalida
-los resultados de las Secciones~3.3.1 a 3.3.3, que describen el comportamiento
+los resultados de las Secciones~III.3.1 a III.3.3, que describen el comportamiento
 del sistema completo, pero impide atribuir la mejora al síndrome. Por ello, el
 valor de este trabajo no reside en atribuir a la QEC una superioridad «mágica»
 sobre la redundancia clásica, sino en cuantificar el compromiso entre protección
@@ -1447,21 +2343,28 @@ resultados y las conclusiones ya expuestos en los capítulos precedentes.
 % REFERENCIAS (APA 7)
 % ============================================================
 \renewcommand{\bibname}{Referencias}
+\clearpage
 \phantomsection
 \addcontentsline{toc}{chapter}{Referencias}
+\renewcommand{\bibsection}{%
+  \begin{center}
+    {\normalsize\bfseries Referencias}
+  \end{center}
+  \vspace{0.5\baselineskip}
+}
 \begin{thebibliography}{99}
 
-\bibitem[Acharya et al.(2025)]{google2025} Acharya, R., et al. [Google Quantum AI and Collaborators]. (2025). Quantum error correction below the surface code threshold. \textit{Nature}, \textit{638}(8052), 920-926. \url{https://doi.org/10.1038/s41586-024-08449-y}
+\bibitem[Bennett y Brassard(1984)]{bennett1984} Bennett, C. H., \& Brassard, G. (1984). Quantum cryptography: Public key distribution and coin tossing. En \textit{Proceedings of the IEEE International Conference on Computers, Systems and Signal Processing} (pp. 175–179). IEEE. Reimpresión en \textit{Theoretical Computer Science}, \textit{560}, 7–11 (2014). \url{https://doi.org/10.1016/j.tcs.2014.05.025}
 
-\bibitem[Bennett y Brassard(1984)]{bennett1984} Bennett, C. H., \& Brassard, G. (1984). Quantum cryptography: Public key distribution and coin tossing. En \textit{Proceedings of the IEEE International Conference on Computers, Systems and Signal Processing} (pp. 175-179). IEEE. Reimpresión en \textit{Theoretical Computer Science}, \textit{560}, 7-11 (2014). \url{https://doi.org/10.1016/j.tcs.2014.05.025}
+\bibitem[Calderbank y Shor(1996)]{calderbank1996} Calderbank, A. R., \& Shor, P. W. (1996). Good quantum error-correcting codes exist. \textit{Physical Review A}, \textit{54}(2), 1098–1105. \url{https://doi.org/10.1103/PhysRevA.54.1098}
 
-\bibitem[Calderbank y Shor(1996)]{calderbank1996} Calderbank, A. R., \& Shor, P. W. (1996). Good quantum error-correcting codes exist. \textit{Physical Review A}, \textit{54}(2), 1098-1105. \url{https://doi.org/10.1103/PhysRevA.54.1098}
-
-\bibitem[Devetak y Winter(2005)]{devetak2005} Devetak, I., \& Winter, A. (2005). Distillation of secret key and entanglement from quantum states. \textit{Proceedings of the Royal Society A}, \textit{461}(2053), 207-235. \url{https://doi.org/10.1098/rspa.2004.1372}
+\bibitem[Devetak y Winter(2005)]{devetak2005} Devetak, I., \& Winter, A. (2005). Distillation of secret key and entanglement from quantum states. \textit{Proceedings of the Royal Society A}, \textit{461}(2053), 207–235. \url{https://doi.org/10.1098/rspa.2004.1372}
 
 \bibitem[Fowler et al.(2012)]{fowler2012} Fowler, A. G., Mariantoni, M., Martinis, J. M., \& Cleland, A. N. (2012). Surface codes: Towards practical large-scale quantum computation. \textit{Physical Review A}, \textit{86}(3), 032324. \url{https://doi.org/10.1103/PhysRevA.86.032324}
 
-\bibitem[Gisin et al.(2002)]{gisin2002} Gisin, N., Ribordy, G., Tittel, W., \& Zbinden, H. (2002). Quantum cryptography. \textit{Reviews of Modern Physics}, \textit{74}(1), 145-195. \url{https://doi.org/10.1103/RevModPhys.74.145}
+\bibitem[Gisin et al.(2002)]{gisin2002} Gisin, N., Ribordy, G., Tittel, W., \& Zbinden, H. (2002). Quantum cryptography. \textit{Reviews of Modern Physics}, \textit{74}(1), 145–195. \url{https://doi.org/10.1103/RevModPhys.74.145}
+
+\bibitem[Google Quantum AI and Collaborators(2025)]{google2025} Google Quantum AI and Collaborators. (2025). Quantum error correction below the surface code threshold. \textit{Nature}, \textit{638}(8052), 920–926. \url{https://doi.org/10.1038/s41586-024-08449-y}
 
 \bibitem[Gottesman(1997)]{gottesman1997} Gottesman, D. (1997). Stabilizer codes and quantum error correction. \textit{arXiv preprint quant-ph/9705052}. \url{https://doi.org/10.48550/arXiv.quant-ph/9705052}
 
@@ -1469,37 +2372,37 @@ resultados y las conclusiones ya expuestos en los capítulos precedentes.
 
 \bibitem[Jha et al.(2024)]{jha2024} Jha, N., Parakh, A., \& Subramaniam, M. (2024). Joint encryption and error correction for secure quantum communication. \textit{Scientific Reports}, \textit{14}, 24542. \url{https://doi.org/10.1038/s41598-024-75212-8}
 
-\bibitem[Johansson et al.(2012)]{qutip2012} Johansson, J. R., Nation, P. D., \& Nori, F. (2012). QuTiP: An open-source Python framework for the dynamics of open quantum systems. \textit{Computer Physics Communications}, \textit{183}(8), 1760-1772. \url{https://doi.org/10.1016/j.cpc.2012.02.021}
+\bibitem[Johansson et al.(2012)]{qutip2012} Johansson, J. R., Nation, P. D., \& Nori, F. (2012). QuTiP: An open-source Python framework for the dynamics of open quantum systems. \textit{Computer Physics Communications}, \textit{183}(8), 1760–1772. \url{https://doi.org/10.1016/j.cpc.2012.02.021}
 
-\bibitem[Lo et al.(2014)]{lo2014} Lo, H.-K., Curty, M., \& Tamaki, K. (2014). Secure quantum key distribution. \textit{Nature Photonics}, \textit{8}(8), 595-604. \url{https://doi.org/10.1038/nphoton.2014.149}
+\bibitem[Lo et al.(2014)]{lo2014} Lo, H.-K., Curty, M., \& Tamaki, K. (2014). Secure quantum key distribution. \textit{Nature Photonics}, \textit{8}(8), 595–604. \url{https://doi.org/10.1038/nphoton.2014.149}
 
-\bibitem[Matsui y Kaneko(2025)]{matsui2025} Matsui, H., \& Kaneko, K. (2025). Entanglement-assisted quantum error-correcting codes via quasi-cyclic codes with complementary duals. \textit{Designs, Codes and Cryptography}, \textit{93}(9), 3575-3591. \url{https://doi.org/10.1007/s10623-025-01650-8}
+\bibitem[Matsui y Kaneko(2025)]{matsui2025} Matsui, H., \& Kaneko, K. (2025). Entanglement-assisted quantum error-correcting codes via quasi-cyclic codes with complementary duals. \textit{Designs, Codes and Cryptography}, \textit{93}(9), 3575–3591. \url{https://doi.org/10.1007/s10623-025-01650-8}
 
-\bibitem[Mosca(2018)]{mosca2018} Mosca, M. (2018). Cybersecurity in an era with quantum computers: Will we be ready? \textit{IEEE Security \& Privacy}, \textit{16}(5), 38-41. \url{https://doi.org/10.1109/MSP.2018.3761723}
-
-\bibitem[Nielsen y Chuang(2010)]{nielsen2010} Nielsen, M. A., \& Chuang, I. L. (2010). \textit{Quantum computation and quantum information} (10.\textsuperscript{a} ed. conmemorativa). Cambridge University Press. \url{https://doi.org/10.1017/CBO9780511976667}
+\bibitem[Mosca(2018)]{mosca2018} Mosca, M. (2018). Cybersecurity in an era with quantum computers: Will we be ready? \textit{IEEE Security \& Privacy}, \textit{16}(5), 38–41. \url{https://doi.org/10.1109/MSP.2018.3761723}
 
 \bibitem[NIST(2024a)]{nist2024a} National Institute of Standards and Technology. (2024a). \textit{Module-lattice-based key-encapsulation mechanism standard} (FIPS 203). U.S. Department of Commerce. \url{https://doi.org/10.6028/NIST.FIPS.203}
 
 \bibitem[NIST(2024b)]{nist2024b} National Institute of Standards and Technology. (2024b). \textit{Module-lattice-based digital signature standard} (FIPS 204). U.S. Department of Commerce. \url{https://doi.org/10.6028/NIST.FIPS.204}
 
-\bibitem[Regenscheid(2026)]{nist2026ir} Regenscheid, A. (2026). \textit{Transition to post-quantum cryptography standards} (NIST IR 8547). National Institute of Standards and Technology. \url{https://doi.org/10.6028/NIST.IR.8547}
+\bibitem[Nielsen y Chuang(2010)]{nielsen2010} Nielsen, M. A., \& Chuang, I. L. (2010). \textit{Quantum computation and quantum information} (10.\textsuperscript{a} ed. conmemorativa). Cambridge University Press. \url{https://doi.org/10.1017/CBO9780511976667}
 
-\bibitem[Pirandola et al.(2020)]{pirandola2020} Pirandola, S., Andersen, U. L., Banchi, L., Berta, M., Bunandar, D., Colbeck, R., Englund, D., Gehring, T., Lupo, C., Ottaviani, C., Pereira, J. L., Razavi, M., Shamsul Shaari, J., Tomamichel, M., Usenko, V. C., Vallone, G., Villoresi, P., \& Wallden, P. (2020). Advances in quantum cryptography. \textit{Advances in Optics and Photonics}, \textit{12}(4), 1012-1236. \url{https://doi.org/10.1364/AOP.361502}
+\bibitem[Pirandola et al.(2020)]{pirandola2020} Pirandola, S., Andersen, U. L., Banchi, L., Berta, M., Bunandar, D., Colbeck, R., Englund, D., Gehring, T., Lupo, C., Ottaviani, C., Pereira, J. L., Razavi, M., Shamsul Shaari, J., Tomamichel, M., Usenko, V. C., Vallone, G., Villoresi, P., \& Wallden, P. (2020). Advances in quantum cryptography. \textit{Advances in Optics and Photonics}, \textit{12}(4), 1012–1236. \url{https://doi.org/10.1364/AOP.361502}
 
 \bibitem[Preskill(2018)]{preskill2018} Preskill, J. (2018). Quantum computing in the NISQ era and beyond. \textit{Quantum}, \textit{2}, 79. \url{https://doi.org/10.22331/q-2018-08-06-79}
 
-\bibitem[Roffe(2019)]{roffe2019} Roffe, J. (2019). Quantum error correction: An introductory guide. \textit{Contemporary Physics}, \textit{60}(3), 226-245. \url{https://doi.org/10.1080/00107514.2019.1667078}
+\bibitem[Regenscheid(2026)]{nist2026ir} Regenscheid, A. (2026). \textit{Transition to post-quantum cryptography standards} (NIST IR 8547). National Institute of Standards and Technology. \url{https://doi.org/10.6028/NIST.IR.8547}
 
-\bibitem[Scarani et al.(2009)]{scarani2009} Scarani, V., Bechmann-Pasquinucci, H., Cerf, N. J., Du\v{s}ek, M., L\"utkenhaus, N., \& Peev, M. (2009). The security of practical quantum key distribution. \textit{Reviews of Modern Physics}, \textit{81}(3), 1301-1350. \url{https://doi.org/10.1103/RevModPhys.81.1301}
+\bibitem[Roffe(2019)]{roffe2019} Roffe, J. (2019). Quantum error correction: An introductory guide. \textit{Contemporary Physics}, \textit{60}(3), 226–245. \url{https://doi.org/10.1080/00107514.2019.1667078}
 
-\bibitem[Shor(1997)]{shor1997} Shor, P. W. (1997). Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer. \textit{SIAM Journal on Computing}, \textit{26}(5), 1484-1509. \url{https://doi.org/10.1137/S0097539795293172}
+\bibitem[Scarani et al.(2009)]{scarani2009} Scarani, V., Bechmann-Pasquinucci, H., Cerf, N. J., Du\v{s}ek, M., L\"utkenhaus, N., \& Peev, M. (2009). The security of practical quantum key distribution. \textit{Reviews of Modern Physics}, \textit{81}(3), 1301–1350. \url{https://doi.org/10.1103/RevModPhys.81.1301}
 
-\bibitem[Shor y Preskill(2000)]{shor2000} Shor, P. W., \& Preskill, J. (2000). Simple proof of security of the BB84 quantum key distribution protocol. \textit{Physical Review Letters}, \textit{85}(2), 441-444. \url{https://doi.org/10.1103/PhysRevLett.85.441}
+\bibitem[Shor(1997)]{shor1997} Shor, P. W. (1997). Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer. \textit{SIAM Journal on Computing}, \textit{26}(5), 1484–1509. \url{https://doi.org/10.1137/S0097539795293172}
 
-\bibitem[Steane(1996)]{steane1996} Steane, A. M. (1996). Error correcting codes in quantum theory. \textit{Physical Review Letters}, \textit{77}(5), 793-797. \url{https://doi.org/10.1103/PhysRevLett.77.793}
+\bibitem[Shor y Preskill(2000)]{shor2000} Shor, P. W., \& Preskill, J. (2000). Simple proof of security of the BB84 quantum key distribution protocol. \textit{Physical Review Letters}, \textit{85}(2), 441–444. \url{https://doi.org/10.1103/PhysRevLett.85.441}
 
-\bibitem[Terhal(2015)]{terhal2015} Terhal, B. M. (2015). Quantum error correction for quantum memories. \textit{Reviews of Modern Physics}, \textit{87}(2), 307-346. \url{https://doi.org/10.1103/RevModPhys.87.307}
+\bibitem[Steane(1996)]{steane1996} Steane, A. M. (1996). Error correcting codes in quantum theory. \textit{Physical Review Letters}, \textit{77}(5), 793–797. \url{https://doi.org/10.1103/PhysRevLett.77.793}
+
+\bibitem[Terhal(2015)]{terhal2015} Terhal, B. M. (2015). Quantum error correction for quantum memories. \textit{Reviews of Modern Physics}, \textit{87}(2), 307–346. \url{https://doi.org/10.1103/RevModPhys.87.307}
 
 \bibitem[Xu et al.(2020)]{xu2020} Xu, F., Ma, X., Zhang, Q., Lo, H.-K., \& Pan, J.-W. (2020). Secure quantum key distribution with realistic devices. \textit{Reviews of Modern Physics}, \textit{92}(2), 025002. \url{https://doi.org/10.1103/RevModPhys.92.025002}
 
