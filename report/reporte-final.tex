@@ -1731,9 +1731,278 @@ modelan por separado —ruido, corrección y medición— y permite identificar 
 claridad qué variable se modifica en cada experimento.
 
 \section{Estrategia metodológica}
-Se empleó un diseño experimental de simulación mediante Python 3.14 y QuTiP 5.0. Las variables independientes son la probabilidad de ruido (\(p\)) y el tamaño del código (\(n\)). La variable dependiente es la tasa de clave efectiva (\(R_{\text{efectiva}}\)). Se realizaron \(N=10000\) iteraciones por cada combinación de \((p, n)\).
+\label{sec:metodologia}
 
-Conviene precisar qué representa ese valor. En cada iteración se transmitieron \(N = 10\,000\) qubits, de los cuales aproximadamente la mitad (\(\sim 5000\)) sobrevivieron al proceso de cribado (\textit{sifting}) al coincidir las bases de Alice y Bob. El QBER y las tasas de clave se calcularon únicamente sobre ese subconjunto, de modo que la columna \texttt{n\_cribado} de los archivos de resultados registra alrededor de 5\,000 bits útiles por corrida y no los 10\,000 qubits emitidos. La diferencia entre ambas cifras es, por tanto, el descarte esperado del protocolo y no una pérdida de datos.
+Se empleó un diseño experimental de simulación controlada mediante Python 3.14 y
+QuTiP 5.0 \citep{qutip2012}. El estudio es de naturaleza factorial y exhaustiva:
+los dos factores discretos del modelo, la probabilidad de error por qubit $p$ y
+el tamaño del código de repetición $n$, se barreron en todos sus niveles sin
+muestreo aleatorio de la rejilla, lo que produce una rejilla de
+$16\times 4=64$ combinaciones. Las variables independientes son $p$ y $n$; la
+variable dependiente principal es la tasa de clave efectiva
+$R_{\text{efectiva}}(p,n)$ de la Ecuación~\eqref{eq:efectiva}, y el QBER actúa
+como variable dependiente intermedia que determina la tasa bruta de la
+Ecuación~\eqref{eq:shor}. En cada combinación se realizaron $N=10\,000$
+iteraciones, entendidas como $N$ bits lógicos transmitidos por corrida.
+
+La rejilla de ruido se define como $p\in\{0,0.02,0.04,\ldots,0.30\}$, es decir,
+16 niveles con paso $\Delta p=0.02$. El extremo inferior $p=0$ corresponde al
+canal ideal, en el que el QBER teórico de la Ecuación~\eqref{eq:qber} es nulo y
+la tasa bruta alcanza la unidad; el extremo superior $p=0.30$ se sitúa muy por
+encima del umbral de Shor-Preskill $p^{*}\approx0.165$ derivado de
+$H_2(\mathrm{QBER})=1/2$ \citep{shor2000}, de modo que el barrido incluye tanto
+el régimen operativo sin corrección como el régimen en el que la cota de tasa
+bruta se anula y solo la QEC puede recuperar clave. Los tamaños de código
+$n\in\{1,3,5,7\}$ corresponden a los códigos de repetición impares que corrigen
+al menos un error de bit: $n=1$ representa la referencia sin redundancia, y
+$n=3,5,7$ tienen distancias $d=n$ y corrigen $t=\lfloor(n-1)/2\rfloor=1,2,3$
+errores, respectivamente.
+
+El tamaño muestral se fijó en $N=10\,000$ bits lógicos por combinación. Si el
+QBER se estima como una proporción sobre $N_{\text{cribado}}$ bits efectivos,
+su error estándar escala como $1/\sqrt{N_{\text{cribado}}}$; con
+$N_{\text{cribado}}\approx N/2=5\,000$, el margen de error típico es del orden
+de $10^{-3}$ para valores de QBER bajos o moderados, suficiente para distinguir
+los regímenes de ruido, resolver los cruces entre curvas de distinto $n$ y
+verificar la predicción analítica $\mathrm{QBER}=2p/3$ con una tolerancia de
+$0.01$. Este margen es consistente con el criterio de validación de BB84 sin
+corrección registrado en la Tabla~\ref{tab:matriz} y con el error estándar
+reportado en el experimento de control de la Sección~\ref{sec:control}.
+
+Las variables controladas son el modelo de canal depolarizante de la
+Ecuación~\eqref{eq:canal}, el código de repetición de la
+Ecuación~\eqref{eq:codigo}, el generador de números aleatorios —cuya semilla se
+fija en $2026$ en el experimento de control—, el tamaño muestral $N$ y el
+entorno de cómputo QuTiP 5.0 sobre Python 3.14. La elección del canal
+depolarizante responde a que constituye el modelo estándar y simétrico de ruido
+en los estudios de QKD y QEC \citep{nielsen2010, gisin2002}, con una acción
+isotrópica sobre las tres componentes del vector de Bloch que permite una
+predicción analítica exacta del QBER. La elección del código de repetición
+responde a que es el código más simple que introduce redundancia y corrección de
+errores, de modo que aísla el efecto del \textit{overhead} $1/n$ sin
+confundirlo con la estructura de códigos más complejos \citep{google2025,
+jayachandran2025}. El QBER y las tasas se calcularon únicamente sobre el
+subconjunto cribado: en cada iteración se transmitieron $N=10\,000$ qubits, de
+los cuales aproximadamente la mitad ($\sim 5000$) sobrevivieron al proceso de
+cribado (\textit{sifting}) al coincidir las bases de Alice y Bob; la columna
+\texttt{n\_cribado} de los archivos de resultados registra ese subconjunto y la
+diferencia respecto de $N$ es el descarte esperado del protocolo.
+
+\subsection{Diseño experimental y variables}
+\label{sec:diseno-variables}
+
+El diseño es factorial completo con dos factores: el nivel de ruido $p$ (16
+niveles) y el tamaño del código $n$ (4 niveles), para un total de
+$16\times4=64$ celdas experimentales. La rejilla puede escribirse como
+\begin{equation}
+p_j=0.02j,\quad j=0,1,\ldots,15,
+\qquad
+\mathcal{G}=\{(p_j,n): j=0,\ldots,15,\ n\in\{1,3,5,7\}\},
+\label{eq:rejilla}
+\end{equation}
+con $|\mathcal{G}|=64$. Cada celda se ejecuta de forma independiente con el
+mismo número de iteraciones $N=10\,000$. Las variables se clasifican en tres
+grupos:
+\begin{itemize}
+    \item \textbf{Independientes:} la probabilidad de error por qubit $p$, que
+    parametriza la intensidad del canal depolarizante de la
+    Ecuación~\eqref{eq:canal}, y el tamaño del código $n$, que determina el
+    número de qubits físicos por qubit lógico en la
+    Ecuación~\eqref{eq:codigo}.
+    \item \textbf{Dependientes:} el QBER medido tras el cribado y la corrección,
+    que cuantifica la discrepancia entre Alice y Bob, y la tasa de clave
+    efectiva $R_{\text{efectiva}}(p,n)$ de la Ecuación~\eqref{eq:efectiva}, que
+    integra el QBER a través de la cota de Shor-Preskill y el factor de
+    \textit{overhead} $1/n$.
+    \item \textbf{Controladas:} el tamaño muestral $N=10\,000$, la semilla del
+    generador aleatorio (fijada en $2026$ para el experimento de control), el
+    canal depolarizante, el código de repetición, la biblioteca QuTiP 5.0 y la
+    versión de Python 3.14.
+\end{itemize}
+El error estándar de la proporción estimada se aproxima mediante
+\begin{equation}
+\mathrm{SE}(\widehat{\mathrm{QBER}})
+=\sqrt{\frac{\widehat{\mathrm{QBER}}\,(1-\widehat{\mathrm{QBER}})}
+{N_{\text{cribado}}}},
+\qquad N_{\text{cribado}}\approx \frac{N}{2}=5\,000,
+\label{eq:se-qber}
+\end{equation}
+de modo que el margen es del orden de $10^{-3}$ en el rango de interés. La
+comparación entre celdas se realiza manteniendo fijos $N$ y el procedimiento de
+medición, de manera que las diferencias observadas entre niveles de $p$ y $n$
+pueden atribuirse a los factores experimentales y no a cambios de configuración.
+
+\subsection{Pipeline de simulación}
+\label{sec:pipeline}
+
+Cada iteración de la celda $(p,n)$ ejecuta el pipeline implementado en
+\texttt{src/simulacion.py}, que operacionaliza el diagrama de la
+Figura~\ref{fig:modelo} y consta de siete etapas en orden:
+\begin{enumerate}
+    \item \textbf{Preparación.} Alice genera un bit lógico aleatorio
+    $b\in\{0,1\}$ y una base aleatoria $B\in\{Z,X\}$; Bob elige de forma
+    independiente su base de medición $B'\in\{Z,X\}$. Para $n=1$, el estado
+    preparado es el qubit correspondiente a $(b,B)$ mediante
+    \texttt{preparar\_qubit}.
+    \item \textbf{Codificación.} Si $n>1$, el bit se codifica en $n$ qubits
+    físicos mediante \texttt{codificar(bit, n)}, que produce
+    $|0\rangle_L=|00\cdots0\rangle$ o $|1\rangle_L=|11\cdots1\rangle$ según la
+    Ecuación~\eqref{eq:codigo}. Para $n=1$ esta etapa se omite.
+    \item \textbf{Transmisión.} Cada qubit físico atraviesa el canal
+    depolarizante con probabilidad $p$ de la Ecuación~\eqref{eq:canal}. Para
+    $n=1$ se aplica \texttt{canal\_depolarizante} al qubit; para $n>1$,
+    \texttt{canal\_depolarizante\_n} aplica el canal local de forma independiente
+    a cada uno de los $n$ qubits, construyendo los operadores locales
+    $X_i,Y_i,Z_i$ y actualizando la matriz de densidad como
+    $\rho\mapsto(1-p)\rho+\frac{p}{3}(X_i\rho X_i+Y_i\rho Y_i+Z_i\rho Z_i)$
+    para $i=1,\ldots,n$.
+    \item \textbf{Medición del síndrome y corrección.} Si $n>1$,
+    \texttt{medir\_sindrome} construye los generadores $g_i=Z_iZ_{i+1}$ y
+    evalúa su valor esperado $\langle g_i\rangle=\mathrm{Tr}(\rho g_i)$,
+    asignando $0$ si es positivo y $1$ si es negativo. A continuación,
+    \texttt{corregir} interpreta el síndrome con la tabla del código y aplica
+    $X$ sobre el qubit identificado. Para $n=1$ ambas operaciones se omiten; el
+    experimento de control de la Sección~\ref{sec:control} analiza el alcance y
+    las limitaciones de este procedimiento.
+    \item \textbf{Decodificación.} Si $n>1$, \texttt{decodificar} mide cada
+    qubit en la base computacional y devuelve el bit por votación mayoritaria;
+    si $n=1$, \texttt{medir\_qubit} mide el qubit recibido en la base $B'$ de
+    Bob y registra el bit $b'$.
+    \item \textbf{Cribado.} Mediante comparación clásica de las bases, se
+    conservan únicamente los índices en que $B=B'$. Como ambas bases se eligen
+    con probabilidad $1/2$ e independientemente, la probabilidad de coincidencia
+    es
+    \begin{equation}
+    P(B=B')=P(Z,Z)+P(X,X)=\frac12\cdot\frac12+\frac12\cdot\frac12=\frac12,
+    \label{eq:prob-cribado}
+    \end{equation}
+    por lo que de los $N=10\,000$ bits emitidos sobreviven en promedio
+    $N_{\text{cribado}}\approx 5\,000$; los bits con bases distintas se
+    descartan porque una medición en una base incompatible produce un resultado
+    aleatorio no correlacionado con el bit de Alice.
+    \item \textbf{Cálculo del QBER y de la tasa.} Sobre el subconjunto cribado se
+    estima el QBER como la fracción de discrepancias entre los bits de Alice y
+    los de Bob, que en el modelo sin QEC converge a la
+    Ecuación~\eqref{eq:qber}, y se calcula la tasa bruta y la tasa efectiva
+    mediante las Ecuaciones~\eqref{eq:shor} y~\eqref{eq:efectiva}; si el
+    corchete de la cota de Shor-Preskill es negativo, la tasa efectiva se trunca
+    a cero.
+\end{enumerate}
+La calibración del cribado se verificó en el archivo
+\texttt{data/resultados\_finales.csv}, donde la columna \texttt{n\_cribado}
+oscila alrededor de $5\,000$ con fluctuaciones compatibles con una distribución
+binomial de parámetros $N=10\,000$ y $p_{\text{cribado}}=1/2$. El experimento de
+control de la Sección~\ref{sec:control} reutiliza este mismo pipeline para
+comparar la corrección por síndrome con la redundancia pura, sin duplicar aquí
+su análisis.
+
+\subsection{Estructura del software}
+\label{sec:estructura-software}
+
+La organización de archivos del proyecto separa los módulos físicos, los
+scripts de ejecución, los datos y las figuras:
+\begin{verbatim}
+PIA_QEC_BB84/
+|-- src/
+|   |-- canal.py
+|   |-- bb84.py
+|   |-- qec.py
+|   `-- simulacion.py
+|-- scripts/
+|   |-- barrido_final.py
+|   |-- generar_tabla.py
+|   `-- figuras.py
+|-- data/
+|   |-- resultados_finales.csv
+|   `-- n_optimo.csv
+|-- figs/
+|-- requirements.txt
+|-- README.md
+`-- prueba_control_gemela.py
+\end{verbatim}
+La Tabla~\ref{tab:software} resume la responsabilidad de cada archivo dentro del
+pipeline.
+
+\begin{table}[H]
+\centering
+\caption{Archivos del proyecto y su responsabilidad en el pipeline de simulación.}
+\label{tab:software}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{8.6cm}@{}}
+\toprule
+Archivo & Responsabilidad \\
+\midrule
+\texttt{src/canal.py} & Implementa el canal depolarizante de un qubit (\texttt{canal\_depolarizante}) y las probabilidades de medición en la base $Z$. \\
+\texttt{src/bb84.py} & Preparación y medición de qubits en las bases $Z$ y $X$ (\texttt{preparar\_qubit}, \texttt{medir\_qubit}) y simulación de BB84 sin QEC. \\
+\texttt{src/qec.py} & Codificación, medición de síndromes, corrección y decodificación del código de repetición; incluye pruebas unitarias ejecutables con \texttt{python -m src.qec}. \\
+\texttt{src/simulacion.py} & Canal local sobre $n$ qubits (\texttt{canal\_depolarizante\_n}), simulación integrada BB84+QEC y barrido de $(p,n)$ con cálculo de tasas. \\
+\texttt{scripts/barrido\_final.py} & Ejecuta el barrido completo con $N=10\,000$ y genera \texttt{data/resultados\_finales.csv}. \\
+\texttt{scripts/generar\_tabla.py} & Lee el CSV del barrido, imprime la tabla LaTeX de códigos óptimos y escribe \texttt{data/n\_optimo\_final.csv}. \\
+\texttt{scripts/figuras.py} & Genera las figuras \texttt{qber\_vs\_p.png}, \texttt{tasa\_efectiva\_vs\_p.png} y \texttt{mapa\_calor.png}; escribe \texttt{data/n\_optimo.csv}. \\
+\texttt{data/resultados\_finales.csv} & Resultados de las 64 combinaciones $(p,n)$ con columnas \texttt{p}, \texttt{n}, \texttt{qber}, \texttt{n\_cribado}, \texttt{tasa\_bruta} y \texttt{tasa\_efectiva}. \\
+\texttt{data/n\_optimo.csv} & Código óptimo $n^{*}$ y tasa efectiva máxima por nivel de ruido. \\
+\texttt{requirements.txt} & Dependencias de Python (QuTiP 5, NumPy, SciPy, pandas, Matplotlib y seaborn). \\
+\texttt{README.md} & Descripción del proyecto y comandos básicos de reproducción. \\
+\texttt{prueba\_control\_gemela.py} & Ejecuta el experimento de control pareado (escenarios A y B con la misma semilla) e imprime la tabla comparativa en consola. \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Elaboración propia a partir de la estructura del repositorio y de las funciones implementadas en cada módulo.
+\end{minipage}
+\end{table}
+
+\subsection{Cadena de reproducibilidad}
+\label{sec:reproducibilidad}
+
+La secuencia completa de ejecución, desde la obtención del repositorio hasta la
+verificación de los módulos y el experimento de control, es la siguiente:
+\begin{verbatim}
+git clone https://github.com/em-path/quantum-qec-bb84-analysis.git
+cd quantum-qec-bb84-analysis
+pip install -r requirements.txt
+python scripts/barrido_final.py
+python scripts/generar_tabla.py
+python scripts/figuras.py
+python -m src.qec
+python prueba_control_gemela.py
+\end{verbatim}
+
+La Tabla~\ref{tab:comandos} relaciona cada comando con su archivo o salida.
+
+\begin{table}[H]
+\centering
+\caption{Comandos de reproducibilidad y archivo o salida que producen.}
+\label{tab:comandos}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.8cm}>{\raggedright\arraybackslash}p{7.0cm}@{}}
+\toprule
+Comando & Archivo o salida \\
+\midrule
+\texttt{pip install -r requirements.txt} & Instala las dependencias declaradas (QuTiP 5, NumPy, SciPy, pandas, Matplotlib y seaborn). \\
+\texttt{python scripts/barrido\_final.py} & Genera \texttt{data/resultados\_finales.csv} con las 64 combinaciones y $N=10\,000$. \\
+\texttt{python scripts/generar\_tabla.py} & Escribe \texttt{data/n\_optimo\_final.csv} e imprime la tabla LaTeX de códigos óptimos en consola. \\
+\texttt{python scripts/figuras.py} & Genera \texttt{figs/qber\_vs\_p.png}, \texttt{figs/tasa\_efectiva\_vs\_p.png}, \texttt{figs/mapa\_calor.png} y \texttt{data/n\_optimo.csv}. \\
+\texttt{python -m src.qec} & Salida estándar con las pruebas unitarias de codificación, síndrome y QBER. \\
+\texttt{python prueba\_control\_gemela.py} & Tabla comparativa en consola del experimento pareado con $N=2000$, $p=0.15$, $n=3$ y semilla $2026$. \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} El comando \texttt{prueba\_control\_gemela.py} ejecuta el experimento de control pareado descrito en la Sección~\ref{sec:control}; el archivo \texttt{data/n\_optimo.csv} se regenera con \texttt{scripts/figuras.py}. Elaboración propia.
+\end{minipage}
+\end{table}
+
+La semilla del experimento de control es $2026$ y se comparte entre los
+escenarios A y B mediante la restauración del estado del generador de números
+aleatorios, por lo que ese control es reproducible bit a bit. En cambio, el
+barrido principal no fija una semilla dentro de la rutina de barrido; su
+reproducibilidad es estadística, en el orden de $1/\sqrt{N}$, de modo que
+sucesivas ejecuciones producen QBER y tasas compatibles dentro del error de
+muestreo, sin garantizar la coincidencia bit a bit de cada fila. Esta distinción
+se documenta también en la Sección~\ref{sec:control}.
 
 \section{Hipótesis de trabajo}
 La aplicación de un código QEC reducirá el QBER, pero el overhead introducido por el tamaño del código (\(n\)) generará un compromiso (trade-off), resultando en un tamaño de código óptimo que varía según el nivel de ruido \(p\).
