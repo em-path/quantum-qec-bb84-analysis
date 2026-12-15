@@ -71,7 +71,6 @@
 \usepackage{float}
 \usepackage{xcolor}
 \usepackage{pdfpages}
-\usepackage{pdflscape}
 
 % ------------------------------------------------------------
 % CÓDIGO FUENTE CON RESALTADO DE SINTAXIS (Anexo A)
@@ -2328,20 +2327,20 @@ la escala, \(1.0\)). Las celdas incluyen además el valor numérico, de modo que
 figura puede leerse sin depender del color.
 
 \clearpage
-\begin{landscape}
-\thispagestyle{empty}
-\begin{figure}[p]
+\vspace*{\fill}
+\begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{../figs/mapa_calor.png}
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{../figs/mapa_calor.png}
 \caption{Tasa de clave efectiva estimada \(R_{\text{efectiva}}\) en función de \((p,n)\).}
 \label{fig:mapa}
 
 \par\vspace{0.15cm}
-\begin{minipage}{\linewidth}
+\begin{minipage}{\textwidth}
 \footnotesize\textit{Nota.} El color más claro indica mayor tasa. La celda más brillante de cada columna señala el código óptimo para ese nivel de ruido. Datos tomados de \texttt{data/resultados\_finales.csv}.
 \end{minipage}
 \end{figure}
-\end{landscape}
+\vspace*{\fill}
+\clearpage
 
 La transición de colores cuenta la historia del proyecto. En la primera fila
 (\(n=1\)) se observa un degradado continuo y rápido: amarillo intenso en \(p=0\),
