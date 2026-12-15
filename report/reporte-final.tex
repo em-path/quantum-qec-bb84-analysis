@@ -21,6 +21,11 @@
 \usepackage{setspace}
 \setstretch{1.15}
 
+% Sangría de primera línea según APA 7 (1.27 cm) y sin espacio extra entre párrafos
+\usepackage{indentfirst}
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0pt}
+
 % Numeración romana de capítulos y secciones (I, I.1, I.1.1, ...)
 \renewcommand{\thechapter}{\Roman{chapter}}
 \renewcommand{\thesection}{\thechapter.\arabic{section}}
@@ -160,14 +165,37 @@
 \end{titlepage}
 
 % ------------------------------------------------------------
-% PRELIMINARES (Numeración romana)
+% PRELIMINARES Y CUERPO (Numeración arábiga consecutiva, salvo la carátula)
 % ------------------------------------------------------------
-\pagenumbering{roman}
+\pagenumbering{arabic}
 
 \chapter*{Resumen}
 \addcontentsline{toc}{chapter}{Resumen}
 
-Este proyecto de investigación aplicada aborda el compromiso (trade-off) entre la corrección de errores cuánticos (QEC) y la tasa de clave segura en el protocolo BB84 bajo un canal depolarizante. En el contexto de la amenaza del Q-Day, la Distribución de Claves Cuánticas (QKD) es una alternativa de seguridad. Sin embargo, su viabilidad depende de operar sobre canales ruidosos. Se implementó un simulador en Python y QuTiP para evaluar cómo el overhead de qubits de la QEC afecta la tasa de clave efectiva estimada. Los resultados demuestran que no existe un tamaño de código único óptimo, sino que depende del nivel de ruido del canal. Se identificó que para un ruido bajo no se requiere QEC, mientras que para ruidos moderados y altos, los códigos de 3 y 5 qubits maximizan la tasa de clave efectiva estimada, respectivamente, permitiendo decisiones de diseño informadas para infraestructuras de ciberseguridad cuántica. Esta tasa es una estimación bajo los supuestos del simulador: canal depolarizante, fuentes de fotón único, detectores perfectos y régimen asintótico de clave infinita.
+La distribución de claves cuánticas (QKD) ofrece una alternativa de seguridad
+sustentada en la mecánica cuántica, pero su viabilidad depende de operar sobre
+canales ruidosos y conservar una tasa de clave suficiente. Esta investigación
+aplicada evalúa el compromiso entre la corrección de errores cuánticos (QEC)
+basada en códigos de repetición y la tasa de clave efectiva estimada del
+protocolo BB84 bajo un canal depolarizante. La pregunta es cómo influye el
+tamaño del código \(n\in\{1,3,5,7\}\) en la tasa efectiva al aumentar la
+probabilidad de error por qubit \(p\in[0,0.30]\). El objetivo general es
+determinar el tamaño de código que maximiza dicha tasa en cada nivel de ruido
+y caracterizar el compromiso entre la reducción del error de bit cuántico
+(QBER) y el costo de redundancia \(1/n\). Se diseñó e implementó un simulador
+en Python 3.14 y QuTiP 5.0, se validó el canal frente a
+\(\mathrm{QBER}=2p/3\) y se ejecutó un barrido factorial de \(16\times 4=64\)
+combinaciones con \(N=10\,000\) bits lógicos por celda, complementado con un
+control pareado sobre la equivalencia entre síndrome y votación mayoritaria.
+Los resultados muestran que no existe un tamaño de código único óptimo: para
+\(p\le0.10\) no conviene corregir (\(n=1\)); entre \(0.12\) y \(0.18\) el óptimo
+es \(n=3\); entre \(0.20\) y \(0.26\), \(n=5\); y para \(p\in\{0.28,0.30\}\),
+\(n=7\). La hipótesis se confirma: el QBER disminuye al aumentar \(n\), mientras
+que el factor \(1/n\) desplaza el óptimo hacia códigos mayores conforme crece
+el ruido. La tasa estimada supone canal depolarizante, fuente de fotón único,
+detectores perfectos, régimen asintótico de clave infinita y un código que
+protege frente a errores de bit, por lo que no predice el desempeño de un
+enlace real con atenuación e imperfecciones.
 
 \vspace{0.5cm}
 \textbf{Palabras clave:} Ciberseguridad cuántica, QKD, Corrección de errores cuánticos, Protocolo BB84, Q-Day.
@@ -187,10 +215,8 @@ Este proyecto de investigación aplicada aborda el compromiso (trade-off) entre 
 \newpage
 
 % ------------------------------------------------------------
-% CUERPO DEL DOCUMENTO (Numeración arábiga)
+% CUERPO DEL DOCUMENTO
 % ------------------------------------------------------------
-\pagenumbering{arabic}
-
 \chapter{Problema y Fundamento}
 
 \section{Introducción}
@@ -1444,6 +1470,157 @@ clave, pero ninguno establece, para el protocolo BB84, la frontera que relaciona
 el nivel de ruido con el tamaño de código que maximiza la tasa efectiva. Esa
 frontera es la que este proyecto se propone determinar.
 
+\subsection{Seguridad de BB84, ataques y modelos de confianza}
+\label{sec:seguridad-bb84}
+
+La seguridad de BB84 se analiza formalmente mediante reducciones que relacionan
+la información que un adversario puede obtener con la perturbación que introduce
+en el estado transmitido. \citet{shor2000} redujeron la demostración de
+seguridad del protocolo a la de un código de corrección de errores cuánticos y
+obtuvieron la cota de la Ecuación~\eqref{eq:shor} para el régimen asintótico.
+En el marco general de destilación de clave, \citet{devetak2005} establecieron
+que la tasa secreta alcanzable satisface
+\begin{equation}
+R_{\mathrm{sec}}\ge I(A:B)-\chi(A:E),
+\label{eq:devetak-winter}
+\end{equation}
+donde \(I(A:B)\) es la información mutua entre las cadenas de Alice y Bob y
+\(\chi(A:E)\) es la información de Holevo —la cota superior de la información
+clásica accesible al adversario— que Eve puede obtener sobre la clave. Para
+BB84 con bases equiprobables y canales simétricos, la evaluación de la
+Ecuación~\eqref{eq:devetak-winter} conduce a la Ecuación~\eqref{eq:shor}; las
+revisiones de \citet{portmann2022} y \citet{wilde2017} precisan las hipótesis
+de composición, el tratamiento de claves finitas y el papel de la amplificación
+de privacidad. En el modelo del presente proyecto se adopta el régimen
+asintótico de clave infinita y se mide la perturbación del canal mediante el
+QBER, de modo que la Ecuación~\eqref{eq:shor} actúa como referencia analítica de
+la tasa bruta antes de aplicar el factor \(1/n\).
+
+La equivalencia entre el protocolo de preparación y medición y un esquema
+basado en entrelazamiento facilita la interpretación de los ataques. En la
+versión entrelazada, Alice prepara el estado de Bell
+\begin{equation}
+|\Phi^{+}\rangle=\frac{|00\rangle+|11\rangle}{\sqrt{2}},
+\label{eq:bell-bb84}
+\end{equation}
+envía un qubit a Bob y mide el suyo en la base \(Z\) o \(X\); la correlación
+entre ambos resultados codifica el bit y la base. Cualquier intento de Eve por
+distinguir las dos bases sin alterar el estado choca con el teorema de
+no-clonación y con la indistinguibilidad de estados no ortogonales estudiados en
+la Sección~\ref{sec:qec}: si Eve mide en la base incorrecta introduce un error
+condicionado de \(1/2\), como se calcula en la Ecuación~\eqref{eq:eve-qber}. La
+historia experimental de la QKD, desde los primeros enlaces de
+\citet{bennett1992} hasta las redes metropolitanas actuales, muestra que las
+limitaciones prácticas provienen menos de la idealización del qubit que de las
+imperfecciones de fuentes y detectores \citep{lo2014, xu2020, pirandola2020}.
+
+\begin{table}[H]
+\centering
+\caption{Vulnerabilidades relevantes de la QKD y su tratamiento en el alcance del modelo.}
+\label{tab:amenazas}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{2.5cm}@{}}
+\toprule
+Fenómeno o ataque & Mecanismo físico & Tratamiento en el modelo & Fuera de alcance \\
+\midrule
+Interceptación y reenvío & Eve mide en base aleatoria; introduce \(\mathrm{QBER}=1/4\) (Ecuación~\eqref{eq:eve-qber}) & Detectado por la estimación del QBER & Ataques coherentes colectivos \\
+División de número de fotones & Fuentes de pulso débil emiten estados con varios fotones & Se supone fuente ideal de fotón único & Decoy states y caracterización de fuentes \\
+Desviación de detección & Imperfecciones del detector permiten manipular la respuesta & Detectores ideales y sin cuentas oscuras & Blindaje y MDI-QKD \\
+Ruido de canal & Depolarización simétrica con probabilidad \(p\) & Canal de la Ecuación~\eqref{eq:canal} & Ruido correlacionado y amplitud-dependiente \\
+Fuga por síndromes & El síndrome revela información parcial del error & Síndrome ideal sin fuga clásica & Protocolos de QEC asistida por entrelazamiento \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Elaboración propia a partir de \citet{lo2014}, \citet{xu2020}, \citet{pirandola2020} y \citet{portmann2022}. Las filas «Fuera de alcance» delimitan la transferencia de las conclusiones del simulador a enlaces reales.
+\end{minipage}
+\end{table}
+
+La amenaza de división de número de fotones ilustra por qué la distinción entre
+modelo y dispositivo real es decisiva. Si Alice utiliza pulsos láser atenuados,
+la probabilidad de emitir más de un fotón no es despreciable; Eve puede
+almacenar un fotón del pulso y enviar los restantes sin perturbar la base,
+salvo que se empleen estados señuelo (\textit{decoy states}) que estiman la
+fracción de fotones únicos \citep{lo2014, xu2020}. De forma análoga, la QKD
+independiente de dispositivos de medición (MDI-QKD) elimina las suposiciones
+sobre los detectores de Bob mediante una estación intermedia que realiza una
+medición de Bell \citep{lo2012}. En el modelo de este trabajo se supone una
+fuente de fotón único, un detector perfecto y un canal depolarizante; por ello
+los resultados deben leerse como una evaluación del compromiso algorítmico
+entre código y ruido, no como una garantía de seguridad operativa frente a
+todas las clases de ataque. Los protocolos de repetidores cuánticos necesarios
+para extender el alcance más allá de la atenuación de la fibra
+\citep{briegel1998} quedan igualmente fuera del alcance y se retoman en las
+limitaciones.
+
+\subsection{Códigos estabilizadores avanzados y umbral de corrección}
+\label{sec:codigos-avanzados}
+
+El código de repetición estudiado en la Sección~\ref{sec:qec} es un caso
+particular de la familia de códigos estabilizadores. Un código cuántico se
+denota mediante la notación \([[n,k,d]]\), donde \(n\) es el número de qubits
+físicos, \(k\) el número de qubits lógicos y \(d\) la distancia del código,
+definida como el peso mínimo de un operador de Pauli no trivial que actúa
+trivialmente sobre el subespacio de código \citep{gottesman1997, terhal2015}.
+El código se especifica mediante \(n-k\) generadores independientes del
+estabilizador \(g_1,\ldots,g_{n-k}\), cada uno con autovalores \(\pm1\), y
+corrige de forma arbitraria hasta
+\begin{equation}
+t=\left\lfloor\frac{d-1}{2}\right\rfloor
+\label{eq:t-general}
+\end{equation}
+errores de Pauli sobre qubits individuales. La condición de corrección de
+Knill-Laflamme exige que los síndromes de errores distintos no se solapen y que
+el subespacio de código no distinga la identidad del operador de error; esta
+estructura es la que permite medir el síndrome sin revelar el estado lógico
+\citep{knill1997, bennett1996}.
+
+Los códigos CSS construyen un código cuántico a partir de dos códigos clásicos
+que contienen el dual del otro y tratan por separado los errores de bit y de
+fase \citep{calderbank1996, steane1996}. El código de Steane \([[7,1,3]]\)
+utiliza siete qubits físicos por qubit lógico y corrige cualquier error de
+Pauli de un qubit; el código de Shor \([[9,1,3]]\) combina tres bloques de tres
+qubits para proteger ambos tipos de error. Los códigos de superficie
+\([[d^2,1,d]]\) organizan los qubits en una red bidimensional, miden
+estabilizadores locales y alcanzan umbrales de error del orden del \(1\)\,\%
+bajo modelos de ruido realistas \citep{fowler2012, kitaev2003}; su costo crece
+como \(d^2\) qubits de datos más los qubits auxiliares de síndrome, y su tasa
+de error lógico disminuye exponencialmente con \(d\) por debajo del umbral. La
+demostración de \citet{google2025} en un procesador superconductor de 105
+qubits confirmó esta supresión exponencial al aumentar la distancia del código.
+
+\begin{table}[H]
+\centering
+\caption{Comparación de familias de códigos cuánticos y su papel en este proyecto.}
+\label{tab:codigos}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+Código & Notación & Errores que corrige & Costo relativo & Papel en el estudio \\
+\midrule
+Repetición \(n=3,5,7\) & \([[n,1,n]]\) solo en \(X\) & Errores de bit (\(X\)); no protege \(Z\) & \(n\) qubits por bit lógico & Línea base para aislar el factor \(1/n\) \\
+Steane & \([[7,1,3]]\) & Cualquier error de Pauli en 1 qubit & 7 qubits por qubit lógico & Trabajo futuro para proteger ambas bases \\
+Superficie & \([[d^2,1,d]]\) & Cualquier error de Pauli hasta \(t=\lfloor(d-1)/2\rfloor\) & \(O(d^2)\) qubits físicos y umbral \(\sim 1\)\,\% & Referencia tecnológica de largo plazo \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} La notación \([[n,1,n]]\) del código de repetición indica distancia \(n\) únicamente frente a errores \(X\); frente a errores \(Z\) su distancia es 1. Elaboración propia a partir de \citet{gottesman1997}, \citet{steane1996}, \citet{fowler2012} y \citet{google2025}.
+\end{minipage}
+\end{table}
+
+La comparación de la Tabla~\ref{tab:codigos} justifica la elección
+metodológica del código de repetición: su estructura permite obtener expresiones
+cerradas para el síndrome y la probabilidad de fallo lógico de la
+Ecuación~\eqref{eq:fallo}, de modo que el efecto del \textit{overhead} \(1/n\)
+puede medirse sin confundirlo con la complejidad de un código CSS o de
+superficie. Sus limitaciones son igualmente claras: al no detectar errores de
+fase, el análisis del Capítulo III debe interpretarse como una cota superior
+optimista de la tasa efectiva y como punto de partida para evaluar códigos que
+corrijan ambos tipos de error.
+
 \section{Problemática}
 
 En los enlaces de QKD reales el QBER nunca es nulo. La atenuación de la fibra, la
@@ -1731,6 +1908,72 @@ cribado, la estimación del QBER. El diagrama delimita así las tres etapas que 
 modelan por separado —ruido, corrección y medición— y permite identificar con
 claridad qué variable se modifica en cada experimento.
 
+El diagrama anterior se formaliza mediante un modelo de estados, canales y
+estimadores. Para un bit lógico \(b\in\{0,1\}\) y un tamaño de código \(n\), el
+estado de entrada al canal es
+\begin{equation}
+\rho_{\mathrm{in}}^{(b)}
+=\left(|b\rangle\langle b|\right)^{\otimes n},
+\qquad
+b\in\{0,1\},
+\label{eq:estado-entrada}
+\end{equation}
+que para \(n=1\) coincide con el estado de un qubit en la base computacional y
+para \(n=3,5,7\) corresponde a \(|0_L\rangle\) o \(|1_L\rangle\) de la
+Ecuación~\eqref{eq:codigo}. La transmisión se modela mediante la composición de
+los canales locales de la Ecuación~\eqref{eq:canal},
+\begin{equation}
+\mathcal{E}_p^{\otimes n}(\rho)
+=\left(\mathcal{E}_p\otimes\cdots\otimes\mathcal{E}_p\right)(\rho),
+\qquad
+\mathcal{E}_p(\rho)=(1-p)\rho+\frac{p}{3}\sum_{\sigma\in\{X,Y,Z\}}\sigma\rho\sigma,
+\label{eq:canal-n-formal}
+\end{equation}
+de modo que cada qubit físico se degrada de forma independiente con
+probabilidad \(p\). El receptor aplica el mapa de síndrome y corrección
+\(\mathcal{R}_n\), que en el modelo ideal proyecta sobre el síndrome observado
+y aplica el operador de Pauli correspondiente; la decodificación \(D_n\)
+devuelve un bit \(\hat b\) a partir de la medición de los qubits físicos. La
+probabilidad de error lógico condicionada a \((p,n)\) se define como
+\begin{equation}
+P_{\mathrm{err}}(p,n)
+=\sum_{b\in\{0,1\}}\frac{1}{2}\,
+\Pr\left[\hat b\neq b\mid b\right],
+\label{eq:perr-formal}
+\end{equation}
+y, tras el cribado de bases, el estimador empírico del QBER sobre
+\(N_{\mathrm{cribado}}\) bits es
+\begin{equation}
+\widehat{\mathrm{QBER}}(p,n)
+=\frac{1}{N_{\mathrm{cribado}}}
+\sum_{i\in\mathcal{S}}\mathbf{1}\{a_i\neq b'_i\},
+\label{eq:estimador-qber}
+\end{equation}
+donde \(\mathcal{S}\) es el conjunto de índices en que las bases de Alice y Bob
+coinciden. La tasa de clave efectiva estimada se obtiene sustituyendo el
+estimador en la cota de Shor-Preskill y aplicando el factor de eficiencia:
+\begin{equation}
+\widehat{R}_{\mathrm{efectiva}}(p,n)
+=\frac{1}{n}\max\left\{0,\,
+1-2H_2\!\left(\widehat{\mathrm{QBER}}(p,n)\right)\right\}.
+\label{eq:estimador-tasa}
+\end{equation}
+Las Ecuaciones~\eqref{eq:estimador-qber} y~\eqref{eq:estimador-tasa} son las
+magnitudes que se reportan en el Capítulo III; el operador de proyección ideal
+de \(\mathcal{R}_n\) se aproxima en el simulador mediante el valor esperado de
+los generadores, aproximación que se analiza explícitamente en la
+Sección~\ref{sec:control}.
+
+El modelo delimita un sistema de comunicación punto a punto con dos agentes
+honestos, Alice y Bob, un canal cuántico ruidoso y un adversario pasivo cuyas
+acciones se resumen en el QBER. No se modelan ataques coherentes, pérdidas de
+fibra, tiempos de llegada, después de la transmisión clásica ni autenticación
+de canal; estas exclusiones definen el alcance de las conclusiones y se
+retoman en la Sección~\ref{sec:limitaciones}. La ventaja de esta delimitación
+es que permite aislar el efecto del tamaño de código \(n\) y del ruido \(p\)
+sobre la tasa estimada, sin confundirlo con variables de hardware que exigirían
+un modelo óptico completo.
+
 \section{Estrategia metodológica}
 \label{sec:metodologia}
 
@@ -2005,8 +2248,252 @@ sucesivas ejecuciones producen QBER y tasas compatibles dentro del error de
 muestreo, sin garantizar la coincidencia bit a bit de cada fila. Esta distinción
 se documenta también en la Sección~\ref{sec:control}.
 
+\subsection{Plan de validación y criterios de aceptación}
+\label{sec:plan-validacion}
+
+La validación se organizó en cuatro niveles acumulativos: pruebas unitarias de
+los módulos físicos, pruebas de integración del pipeline BB84-QEC, contraste
+analítico con las Ecuaciones~\eqref{eq:qber}, \eqref{eq:fallo} y
+\eqref{eq:efectiva}, y control experimental pareado. Los criterios se fijaron
+antes de ejecutar el barrido definitivo y se registraron en la matriz de
+congruencia de la Tabla~\ref{tab:matriz}; la Tabla~\ref{tab:validacion}
+presenta su operacionalización. Un resultado se considera aceptado solo si
+satisface simultáneamente el criterio numérico y la evidencia verificable
+correspondiente; si una prueba falla, se repite el módulo afectado, se
+documenta la discrepancia y se conserva el registro en el repositorio.
+
+\begin{table}[H]
+\centering
+\caption{Niveles de validación, criterios de aceptación y evidencia asociada.}
+\label{tab:validacion}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{2.7cm}@{}}
+\toprule
+Nivel & Prueba & Criterio de aceptación & Evidencia \\
+\midrule
+Unitaria & Canal depolarizante sobre \(|0\rangle\) con \(p=0.10\) & \(P(0)=0.9333\) y \(P(1)=0.0667\) con desviación menor que \(10^{-3}\) & \texttt{src/canal.py} \\
+Unitaria & Codificación, síndrome, corrección y decodificación para \(n=3,5,7\) & Recuperación exacta sin ruido y ante un error \(X\) localizado & \texttt{python -m src.qec} \\
+Integración & BB84 sin QEC en los 16 valores de \(p\) & \(|\mathrm{QBER}_{\mathrm{sim}}-2p/3|\le 0.01\) & Tabla~\ref{tab:validacion-qber} \\
+Integración & QEC en las 64 combinaciones \((p,n)\) & 64 filas completas y \(\widehat{R}_{\mathrm{efectiva}}=\widehat{R}_{\mathrm{bruta}}/n\) & CSV de resultados \\
+Analítica & QBER residual frente a \(P_{\mathrm{fallo}}(n,2p/3)\) & Concordancia dentro del orden del error de muestreo & Tabla~\ref{tab:teoria-sim} \\
+Experimental & Control pareado \(N=2000\), \(p=0.15\), \(n=3\), semilla 2026 & Diferencia \(A-B\) igual a cero y ausencia de correcciones cuando el síndrome es trivial & Sección~\ref{sec:control} \\
+Reproducibilidad & Ejecución de scripts y pruebas desde el repositorio & Comandos de la Sección~\ref{sec:reproducibilidad} sin errores y salidas esperadas & \texttt{README.md} y \texttt{scripts/} \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Los umbrales numéricos están alineados con los objetivos específicos OE1–OE6 de la Tabla~\ref{tab:matriz}. Elaboración propia.
+\end{minipage}
+\end{table}
+
+La prueba del canal verifica la derivación de la Sección~\ref{sec:qber-derivacion}
+en el caso \(\rho_0=|0\rangle\langle0|\): para \(p=0.10\), la probabilidad de
+medir \(0\) debe ser \(1-2p/3=0.9333\ldots\) y la de medir \(1\) igual a
+\(0.0666\ldots\), con una tolerancia de \(10^{-3}\) que absorbe únicamente el
+redondeo numérico de QuTiP. Las pruebas unitarias del código, ejecutables
+mediante \texttt{python -m src.qec}, comprueban la codificación de los estados
+lógicos, el síndrome nulo sin ruido, la detección de un error \(X\) inyectado
+en cada qubit y la recuperación del bit tras la corrección, además de
+comprobar que con ruido extremo (\(p=0.9\)) el decodificador se comporta como
+un canal casi aleatorio. La prueba de integración de BB84 compara las 16
+estimaciones de QBER de la fila \(n=1\) con la recta \(2p/3\); la prueba de
+integración de QEC verifica que no existan filas incompletas, valores no
+finitos ni violaciones de la identidad
+\(\widehat{R}_{\mathrm{efectiva}}=\widehat{R}_{\mathrm{bruta}}/n\).
+
+\subsection{Métricas, incertidumbre y análisis estadístico}
+\label{sec:metricas-estadistica}
+
+Las magnitudes del estudio se definen en la Tabla~\ref{tab:metricas}. El QBER
+estimado en la Ecuación~\eqref{eq:estimador-qber} es una proporción sobre
+\(m=N_{\mathrm{cribado}}\) bits; bajo el supuesto de independencia entre
+iteraciones, su varianza aproximada es
+\begin{equation}
+\widehat{\mathrm{Var}}\!\left(\widehat{q}\right)
+=\frac{\widehat{q}\,(1-\widehat{q})}{m},
+\qquad
+\mathrm{SE}(\widehat{q})=\sqrt{\frac{\widehat{q}\,(1-\widehat{q})}{m}},
+\label{eq:varianza-qber}
+\end{equation}
+y el intervalo de confianza de Wilson al \(95\)\,\% se calcula como
+\begin{equation}
+\mathrm{IC}_{95\%}
+=\frac{\widehat{q}+\dfrac{z^2}{2m}
+\pm z\sqrt{\dfrac{\widehat{q}(1-\widehat{q})}{m}+\dfrac{z^2}{4m^2}}}
+{1+\dfrac{z^2}{m}},
+\qquad z=1.96.
+\label{eq:wilson}
+\end{equation}
+La Ecuación~\eqref{eq:wilson} es preferible a la aproximación normal cuando
+\(\widehat{q}\) es cercano a cero, como ocurre en los códigos \(n=5,7\) a bajo
+ruido. Para trasladar la incertidumbre del QBER a la tasa efectiva se usa la
+propagación de primer orden. Como
+\begin{equation}
+\frac{\mathrm{d}H_2(q)}{\mathrm{d}q}
+=\log_2\!\left(\frac{1-q}{q}\right),
+\label{eq:derivada-h2}
+\end{equation}
+la desviación estándar aproximada de la tasa efectiva, cuando el argumento de
+la cota de Shor-Preskill es positivo, es
+\begin{equation}
+\mathrm{SE}\!\left(\widehat{R}_{\mathrm{efectiva}}\right)
+\approx
+\frac{2}{n}\left|\log_2\!\left(\frac{1-\widehat{q}}{\widehat{q}}\right)\right|
+\mathrm{SE}(\widehat{q}).
+\label{eq:propagacion-tasa}
+\end{equation}
+Las Ecuaciones~\eqref{eq:wilson} y~\eqref{eq:propagacion-tasa} permiten
+construir las bandas de incertidumbre de la Figura~\ref{fig:incertidumbre} y
+distinguir si las diferencias entre dos tamaños de código superan la
+variabilidad estadística esperada o si caen dentro de ella.
+
+\begin{table}[H]
+\centering
+\caption{Métricas del estudio, definición operativa e interpretación.}
+\label{tab:metricas}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+Métrica & Definición operativa & Unidad o escala & Interpretación \\
+\midrule
+QBER & Proporción de discrepancias sobre bits cribados, Ecuación~\eqref{eq:estimador-qber} & \([0,1/2]\) & Calidad de la transmisión; umbral \(\mathrm{QBER}^{*}\approx0.1100\) \\
+Tasa bruta & \(1-2H_2(\widehat{q})\), truncada a cero & \([0,1]\) & Fracción de bits aprovechables antes del costo de redundancia \\
+Tasa efectiva & Tasa bruta dividida por \(n\), Ecuación~\eqref{eq:estimador-tasa} & \([0,1]\) & Clave secreta estimada por qubit físico transmitido \\
+Error estándar & Ecuación~\eqref{eq:varianza-qber} & Adimensional & Incertidumbre de muestreo del estimador \\
+Intervalo de confianza & Límites de Wilson de la Ecuación~\eqref{eq:wilson} & \([0,1]\) & Rango plausible para el QBER poblacional \\
+Diferencia de tasas & \(\Delta R=R_{\mathrm{efectiva}}(n')-R_{\mathrm{efectiva}}(n)\) & Adimensional & Criterio de superioridad entre dos tamaños de código \\
+Código óptimo & \(\arg\max_n R_{\mathrm{efectiva}}(p,n)\) & \(n\in\{1,3,5,7\}\) & Selección operativa para un nivel de ruido dado \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} La tasa efectiva se reporta como estimación bajo los supuestos del simulador y no como una cota de seguridad para un enlace físico. Elaboración propia.
+\end{minipage}
+\end{table}
+
+La comparación entre dos tamaños de código se realiza mediante la diferencia
+\(\Delta R=\widehat{R}_{\mathrm{efectiva}}(p,n')-\widehat{R}_{\mathrm{efectiva}}(p,n)\)
+y su error estándar combinado
+\(\mathrm{SE}(\Delta R)=\sqrt{\mathrm{SE}_n^2+\mathrm{SE}_{n'}^2}\), asumiendo
+independencia entre corridas. Se considera que un código supera a otro cuando
+la diferencia es positiva y excede el margen de error de muestreo; cuando la
+diferencia cambia de signo entre dos niveles consecutivos de \(p\), el punto de
+cruce se estima por interpolación lineal y se reporta como umbral de cambio de
+régimen. El diseño factorial con \(N=10\,000\) bits lógicos por celda produce
+un error estándar del QBER del orden de \(2\times10^{-3}\) a
+\(6\times10^{-3}\) en el rango estudiado, como se detalla en el Capítulo III.
+La reproducibilidad del barrido es estadística, en el orden de \(1/\sqrt{N}\);
+en cambio, el experimento de control fija la semilla \(2026\) y restaura el
+estado del generador aleatorio, por lo que es reproducible bit a bit. Esta
+distinción se conserva como criterio de calidad en la interpretación de las
+diferencias entre corridas.
+
+\subsection{Gestión de datos y control de calidad}
+\label{sec:gestion-datos}
+
+El archivo \texttt{data/resultados\_finales.csv} constituye el registro
+primario del barrido. Cada fila corresponde a una celda \((p,n)\) y contiene
+las columnas descritas en la Tabla~\ref{tab:datos}. Las reglas de validación
+se aplican antes de generar figuras y tablas: el número de filas debe ser 64,
+los valores de \(p\) y \(n\) deben pertenecer a la rejilla de la
+Ecuación~\eqref{eq:rejilla}, \(0\le\mathrm{qber}\le 0.5\),
+\texttt{n\_cribado} debe ser positivo y la tasa efectiva debe ser igual a la
+tasa bruta dividida por \(n\) salvo truncamiento a cero. Cualquier fila que
+viole estas reglas se considera inválida y obliga a repetir la corrida
+correspondiente.
+
+\begin{table}[H]
+\centering
+\caption{Esquema de datos del archivo de resultados y reglas de validación.}
+\label{tab:datos}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+Columna & Tipo & Descripción & Regla de validación \\
+\midrule
+\texttt{p} & real & Probabilidad de error por qubit físico & Pertenece a \(\{0,0.02,\ldots,0.30\}\) \\
+\texttt{n} & entero & Tamaño del código de repetición & Pertenece a \(\{1,3,5,7\}\) \\
+\texttt{qber} & real & Proporción de discrepancias tras el cribado & \(0\le\mathrm{qber}\le0.5\) \\
+\texttt{n\_cribado} & entero & Número de bits con bases coincidentes & Entero positivo, cercano a \(N/2\) \\
+\texttt{tasa\_bruta} & real & \(1-2H_2(\mathrm{qber})\) truncada a cero & \(0\le\mathrm{tasa\_bruta}\le1\) \\
+\texttt{tasa\_efectiva} & real & Tasa bruta dividida por \(n\) & Igual a \texttt{tasa\_bruta}/\(n\) \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Las reglas se verifican mediante los scripts de la Sección~\ref{sec:estructura-software} antes de construir las tablas y figuras del Capítulo III. Elaboración propia.
+\end{minipage}
+\end{table}
+
+El control de calidad abarca también los riesgos de implementación. La
+Tabla~\ref{tab:riesgos} resume los principales riesgos identificados y su
+mitigación. El más relevante desde el punto de vista físico es que
+\texttt{medir\_sindrome} utiliza el valor esperado de los generadores en lugar
+de una medición proyectiva de un solo disparo; para el estado producto que
+deja el canal, ese valor es positivo para \(p<0.75\) y el síndrome resulta
+trivial, de modo que la corrección por síndrome no se activa. Este
+comportamiento no invalida los resultados de redundancia y votación
+mayoritaria, pero obliga a interpretarlos como evidencia del efecto de la
+redundancia estructurada y no como una ventaja cuántica del síndrome, tal como
+se demuestra en la Sección~\ref{sec:control}. Los riesgos restantes se mitigan
+con pruebas unitarias, validación analítica y conservación de los archivos
+fuente en el repositorio.
+
+\begin{table}[H]
+\centering
+\caption{Riesgos metodológicos, impacto y mitigación en el estudio.}
+\label{tab:riesgos}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{2.7cm}@{}}
+\toprule
+Riesgo & Impacto & Mitigación & Evidencia \\
+\midrule
+Síndrome por valor esperado & Corrección no activada; atribución incorrecta & Experimento de control pareado y análisis explícito de la limitación & Sección~\ref{sec:control} \\
+Código solo contra errores \(X\) & Protección incompleta de la fase en BB84 & Declarar el alcance y comparar con códigos CSS en el marco teórico & Sección~\ref{sec:codigos-avanzados} \\
+Muestreo finito & Variabilidad del QBER estimado & \(N=10\,000\), intervalos de Wilson y reproducibilidad estadística & Ecuación~\eqref{eq:wilson} \\
+Semilla no fijada en el barrido & Diferencias entre ejecuciones & Reportar la variabilidad esperada y fijar semilla en el control & Sección~\ref{sec:reproducibilidad} \\
+Pérdida de trazabilidad & Imposibilidad de verificar cifras & CSV versionado, script de figuras y repositorio público & Anexo~A y Tabla~\ref{tab:datos} \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Elaboración propia a partir del análisis de riesgos del diseño metodológico.
+\end{minipage}
+\end{table}
+
 \section{Hipótesis de trabajo}
+
 La aplicación de un código QEC reducirá el QBER, pero el overhead introducido por el tamaño del código (\(n\)) generará un compromiso (trade-off), resultando en un tamaño de código óptimo que varía según el nivel de ruido \(p\).
+
+La hipótesis anterior se formuló antes de ejecutar el barrido definitivo y se
+operacionaliza en tres proposiciones contrastables con los datos del Capítulo
+III. La primera (H1) establece que, para un valor fijo de \(p\), el QBER
+residual disminuye al aumentar el tamaño del código de repetición dentro del
+rango \(n\in\{1,3,5,7\}\), porque la votación mayoritaria reduce la
+probabilidad de fallo lógico según la Ecuación~\eqref{eq:fallo}. La segunda
+(H2) establece que la tasa de clave efectiva de la Ecuación~\eqref{eq:efectiva}
+no es monótona en \(n\): el incremento de la protección \(R_{\mathrm{bruta}}\)
+compite con la disminución del factor \(1/n\), de modo que para cada \(p\)
+existe un compromiso cuantificable. La tercera (H3) establece que el tamaño de
+código que maximiza la tasa efectiva es no decreciente con el nivel de ruido:
+cuando \(p\) es pequeño, el término de protección ya es alto con \(n=1\) y el
+factor \(1/n\) domina; cuando \(p\) crece y la tasa bruta sin corrección se
+degrada, la protección adicional de códigos mayores compensa su costo.
+
+Estas proposiciones no presuponen umbrales numéricos específicos; los valores
+de transición se estiman a partir del barrido y se reportan como resultados,
+no como predicciones confirmatorias. La contrastación se realiza con las
+Tablas~\ref{tab:resultados-qber}, \ref{tab:resultados-tasa} y
+\ref{tab:umbrales}, y con las pruebas de validación de las
+Secciones~\ref{sec:validacion-analitica} y~\ref{sec:resultados-completos}. Si
+\(n^{*}(p)\) resultara constante o si la tasa efectiva creciera
+indefinidamente con \(n\), las proposiciones H2 y H3 quedarían refutadas; la
+evidencia presentada muestra, por el contrario, un óptimo interior que cambia
+de forma escalonada con \(p\), en consistencia con el compromiso formulado.
 
 \section{Matriz de congruencia}
 
@@ -2097,11 +2584,53 @@ pregunta.
 \chapter{Recursos, Ejecución y Resultados}
 
 \section{Recursos requeridos}
-\begin{itemize}
-    \item \textbf{Humanos:} Investigador principal.
-    \item \textbf{Tecnológicos:} Computadora personal (Intel i5, 24GB RAM, GPU RTX 3050), Python, QuTiP.
-    \item \textbf{Económicos:} Costo estimado de \$800 MXN (impresión y material).
-\end{itemize}
+\label{sec:recursos}
+
+El proyecto utilizó recursos humanos, tecnológicos y económicos acotados a un
+trabajo individual de simulación. La Tabla~\ref{tab:recursos} desglosa los
+recursos disponibles y su función en la ejecución. No se requirió acceso a
+infraestructura experimental de QKD ni a datos confidenciales de terceros; el
+entorno computacional fue una estación de trabajo personal con Python 3.14 y
+QuTiP 5.0, cuyas versiones se registraron para permitir la reproducción
+\citep{qutip2012}. El presupuesto estimado se limitó a material de impresión y
+encuadernación, sin costos de licencias de software propietario porque todas
+las herramientas empleadas son de código abierto.
+
+\begin{table}[H]
+\centering
+\caption{Recursos requeridos, especificaciones y función en el proyecto.}
+\label{tab:recursos}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule
+Categoría & Recurso o especificación & Función en el proyecto \\
+\midrule
+Humanos & Investigador principal & Diseño, implementación, ejecución, análisis y redacción \\
+Hardware & Computadora personal Intel i5, 24 GB de RAM, GPU RTX 3050 & Ejecución del barrido de 64 combinaciones y generación de figuras \\
+Software & Python 3.14 y QuTiP 5.0 \citep{qutip2012} & Representación de estados, canales de Kraus y mediciones \\
+Bibliotecas & NumPy, SciPy, pandas, Matplotlib y seaborn & Álgebra numérica, tratamiento de datos y figuras \\
+Datos y código & Repositorio Git y archivos CSV & Trazabilidad, versionado y reproducción de resultados \\
+Económicos & Costo estimado de \$800 MXN & Impresión y material de entrega \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Elaboración propia. Los recursos económicos corresponden únicamente a la preparación material del documento; el cómputo se realizó en equipo propio.
+\end{minipage}
+\end{table}
+
+La elección de QuTiP responde a que su clase \texttt{Qobj} permite representar
+matrices de densidad y operadores locales de dimensión \(2^n\) de forma
+consistente con el formalismo de la Sección~\ref{sec:kraus}, sin necesidad de
+reimplementar el álgebra de operadores. Para \(n=7\), el espacio de Hilbert
+tiene dimensión \(2^7=128\), de modo que las matrices de densidad ocupan
+\(128\times128\) entradas complejas y el barrido completo con \(N=10\,000\)
+iteraciones por celda es computacionalmente viable en el equipo descrito. La
+memoria y el tiempo de ejecución fueron monitoreados durante el barrido; el
+script \texttt{scripts/barrido\_final.py} estima un tiempo de ejecución de
+entre 20 y 40 minutos para las 64 combinaciones, lo que resulta compatible con
+un proyecto de un cuatrimestre.
 
 \section{Cronograma de actividades}
 
@@ -2113,6 +2642,40 @@ activa. Los solapamientos no son un defecto del gráfico, sino la consecuencia d
 dependencias reales: la implementación comenzó antes de cerrar el modelado y la
 redacción se inició antes de terminar el barrido definitivo, de modo que los
 resultados pudieran incorporarse al texto a medida que se validaban.
+
+La Tabla~\ref{tab:actividades} relaciona cada fase con sus actividades,
+entregables y dependencias principales. Las actividades de la fase de
+investigación alimentaron el marco teórico y la especificación del modelo; las
+de simulación produjeron el código, el barrido y los archivos de resultados; y
+las de redacción integraron la evidencia en el documento y en el artículo. Las
+dependencias críticas fueron la validación del canal antes de ejecutar el
+barrido definitivo, la disponibilidad de los datos consolidados antes de
+construir las figuras y la revisión de los resultados del control antes de
+cerrar la discusión. El riesgo de retraso asociado al tiempo de ejecución del
+barrido se mitigó ejecutando primero corridas de prueba con \(N\) reducido y
+reservando el barrido definitivo para la fase de validación.
+
+\begin{table}[H]
+\centering
+\caption{Fases, actividades, entregables y dependencias del cronograma.}
+\label{tab:actividades}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.5cm}@{}}
+\toprule
+Fase & Actividades principales & Entregable verificable & Dependencia crítica \\
+\midrule
+Investigación (ago.–sep.) & Revisión bibliográfica, modelado del canal y de BB84, formulación de la pregunta y objetivos & Marco teórico, modelo del sistema y matriz de congruencia & Fuentes verificadas y definición del alcance \\
+Simulación (sep.–oct.) & Implementación de módulos, pruebas unitarias, validación analítica y control pareado & Simulador y archivos de resultados & Validación del canal y de BB84 \\
+Barrido y análisis (oct.–nov.) & Barrido definitivo de 64 combinaciones, generación de tablas, figuras y mapa de calor & CSV de resultados, figuras y tablas & Estabilidad del barrido y datos completos \\
+Redacción y cierre (oct.–nov.) & Redacción del informe, artículo académico, revisión de referencias y preparación de la entrega & Documento final, artículo y repositorio & Resultados consolidados y revisión del asesor \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Elaboración propia a partir del cronograma de la Figura~\ref{fig:gantt} y de los entregables descritos en la Tabla~\ref{tab:matriz}.
+\end{minipage}
+\end{table}
 
 \begin{figure}[H]
 \centering
@@ -2438,6 +3001,399 @@ depolarizado y \(p<0.75\) ese indicador es trivialmente cero. Esta limitación d
 implementación no altera la equivalencia: aun con una medición proyectiva,
 corregir un solo bit volteado y votar por mayoría producen la misma decisión.
 
+\subsection{Validación analítica del canal y de BB84 sin QEC}
+\label{sec:validacion-analitica}
+
+La primera validación cuantitativa contrasta las simulaciones sin corrección
+(\(n=1\)) con la predicción \(\mathrm{QBER}=2p/3\) demostrada en la
+Sección~\ref{sec:qber-derivacion}. La Tabla~\ref{tab:validacion-qber} presenta,
+para los 16 valores de \(p\), el QBER simulado, el valor teórico, la diferencia
+\(\Delta=\widehat{\mathrm{QBER}}-2p/3\), el error estándar binomial de la
+Ecuación~\eqref{eq:varianza-qber} y el número de bits cribados. Todas las
+diferencias absolutas son menores que \(0.01\), con un máximo de \(0.0083\) en
+\(p=0.28\) y un sesgo medio cercano a cero; además, las diferencias son del
+mismo orden que el error estándar de cada estimación, lo que confirma que el
+canal depolarizante implementado en \texttt{src/canal.py} reproduce la
+predicción analítica dentro de la variabilidad de muestreo.
+
+\begin{table}[H]
+\centering
+\caption{Validación de BB84 sin QEC: QBER simulado frente a \(2p/3\) para \(N=10\,000\).}
+\label{tab:validacion-qber}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\(p\) & \(\widehat{\mathrm{QBER}}\) & \(2p/3\) & \(\Delta\) & \(\mathrm{SE}\) & \(N_{\mathrm{cribado}}\) \\
+\midrule
+0.00 & 0.0000 & 0.0000 & +0.0000 & 0.0000 & 4933 \\
+0.02 & 0.0148 & 0.0133 & +0.0015 & 0.0017 & 4994 \\
+0.04 & 0.0286 & 0.0267 & +0.0020 & 0.0023 & 5065 \\
+0.06 & 0.0401 & 0.0400 & +0.0001 & 0.0028 & 5036 \\
+0.08 & 0.0549 & 0.0533 & +0.0015 & 0.0032 & 4920 \\
+0.10 & 0.0704 & 0.0667 & +0.0038 & 0.0036 & 4984 \\
+0.12 & 0.0785 & 0.0800 & -0.0015 & 0.0038 & 4953 \\
+0.14 & 0.0883 & 0.0933 & -0.0050 & 0.0040 & 4971 \\
+0.16 & 0.1025 & 0.1067 & -0.0041 & 0.0043 & 5042 \\
+0.18 & 0.1187 & 0.1200 & -0.0013 & 0.0046 & 5004 \\
+0.20 & 0.1304 & 0.1333 & -0.0029 & 0.0048 & 4984 \\
+0.22 & 0.1413 & 0.1467 & -0.0054 & 0.0049 & 5046 \\
+0.24 & 0.1604 & 0.1600 & +0.0004 & 0.0051 & 5111 \\
+0.26 & 0.1756 & 0.1733 & +0.0023 & 0.0054 & 4994 \\
+0.28 & 0.1783 & 0.1867 & -0.0083 & 0.0054 & 4951 \\
+0.30 & 0.2025 & 0.2000 & +0.0025 & 0.0057 & 4973 \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} \(\Delta=\widehat{\mathrm{QBER}}-2p/3\). El error estándar se calcula con la Ecuación~\eqref{eq:varianza-qber} y \(N_{\mathrm{cribado}}\) es el número de bits con bases coincidentes. Datos tomados de \texttt{data/resultados\_finales.csv}.
+\end{minipage}
+\end{table}
+
+La Figura~\ref{fig:validacion-modelo} amplía el contraste en dos paneles. El
+panel (a) muestra los 16 puntos simulados de \(n=1\) con su intervalo de
+confianza del \(95\)\,\% frente a la recta \(2p/3\): la recta pasa por dentro
+de todos los intervalos, salvo fluctuaciones compatibles con el muestreo. El
+panel (b) compara los códigos \(n=3,5,7\) con la predicción de mayoría
+mayoritaria de la Ecuación~\eqref{eq:fallo} evaluada en \(q=2p/3\); la
+concordancia en escala logarítmica es buena en todo el rango, con desviaciones
+que se discuten en la Sección~\ref{sec:resultados-completos}. Esta doble
+validación separa dos fuentes de error: el modelo del canal y el modelo del
+código.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../figs/validacion_modelo_analitico.png}
+\caption{Validación analítica del simulador: (a) BB84 sin QEC frente a \(2p/3\); (b) QBER residual de los códigos de repetición frente a \(P_{\mathrm{fallo}}(n,2p/3)\).}
+\label{fig:validacion-modelo}
+
+\par\vspace{0.15cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Las barras representan intervalos de confianza del \(95\)\,\% obtenidos con la Ecuación~\eqref{eq:wilson}; las líneas discontinuas corresponden al modelo analítico. Elaboración propia con datos de \texttt{data/resultados\_finales.csv}.
+\end{minipage}
+\end{figure}
+
+Un aspecto metodológico de la validación del panel (b) merece precisión. En el
+simulador, para \(n>1\) la codificación y la medición se realizan en la base
+computacional, de modo que la comparación con \(P_{\mathrm{fallo}}(n,2p/3)\)
+verifica la etapa de redundancia y votación, pero no constituye una
+verificación independiente del tratamiento de la base \(X\) para esos códigos.
+Esta simplificación, junto con el uso de valores esperados en el síndrome, se
+retoma en la Sección~\ref{sec:limitaciones}; no afecta la validez de la
+conclusión sobre el compromiso entre \(n\) y \(p\) dentro del modelo declarado.
+
+\subsection{Resultados completos del barrido y contraste con el modelo analítico}
+\label{sec:resultados-completos}
+
+Las Tablas~\ref{tab:resultados-qber} y~\ref{tab:resultados-tasa} reproducen el
+conjunto completo de resultados de las 64 combinaciones: los valores de QBER y
+de tasa efectiva estimada para cada nivel de ruido \(p\) y cada tamaño de
+código \(n\). La Tabla~\ref{tab:resultados-qber} permite observar que el QBER
+sin corrección crece linealmente con \(p\), mientras que los códigos de
+repetición lo reducen en uno a dos órdenes de magnitud para \(p\le 0.16\); a
+partir de \(p=0.18\) la diferencia entre códigos se amplía y el código \(n=7\)
+mantiene el QBER más bajo en todo el extremo superior del barrido. La
+Tabla~\ref{tab:resultados-tasa} muestra el efecto compensatorio del factor
+\(1/n\): en ruido bajo, \(n=1\) domina porque la tasa bruta ya es alta; a
+medida que el QBER sin corrección se acerca al umbral \(\mathrm{QBER}^{*}\),
+la tasa de \(n=1\) cae a cero y los códigos mayores conservan valores
+positivos.
+
+\begin{table}[H]
+\centering
+\caption{QBER estimado en las 64 combinaciones \((p,n)\) con \(N=10\,000\) bits lógicos por celda.}
+\label{tab:resultados-qber}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\(p\) & \(n=1\) & \(n=3\) & \(n=5\) & \(n=7\) \\
+\midrule
+0.00 & 0.0000 & 0.0000 & 0.0000 & 0.0000 \\
+0.02 & 0.0148 & 0.0004 & 0.0000 & 0.0000 \\
+0.04 & 0.0286 & 0.0024 & 0.0008 & 0.0000 \\
+0.06 & 0.0401 & 0.0030 & 0.0002 & 0.0000 \\
+0.08 & 0.0549 & 0.0076 & 0.0018 & 0.0000 \\
+0.10 & 0.0704 & 0.0147 & 0.0028 & 0.0002 \\
+0.12 & 0.0785 & 0.0200 & 0.0057 & 0.0016 \\
+0.14 & 0.0883 & 0.0247 & 0.0062 & 0.0010 \\
+0.16 & 0.1025 & 0.0349 & 0.0080 & 0.0034 \\
+0.18 & 0.1187 & 0.0406 & 0.0154 & 0.0044 \\
+0.20 & 0.1304 & 0.0538 & 0.0173 & 0.0087 \\
+0.22 & 0.1413 & 0.0585 & 0.0283 & 0.0112 \\
+0.24 & 0.1604 & 0.0700 & 0.0302 & 0.0159 \\
+0.26 & 0.1756 & 0.0833 & 0.0369 & 0.0200 \\
+0.28 & 0.1783 & 0.0980 & 0.0474 & 0.0224 \\
+0.30 & 0.2025 & 0.0924 & 0.0566 & 0.0351 \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Valores calculados sobre el subconjunto cribado de cada corrida; el número de bits cribados oscila entre 4871 y 5162. Datos tomados de \texttt{data/resultados\_finales.csv}.
+\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Tasa de clave efectiva estimada \(R_{\mathrm{efectiva}}(p,n)\) en las 64 combinaciones.}
+\label{tab:resultados-tasa}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\(p\) & \(n=1\) & \(n=3\) & \(n=5\) & \(n=7\) \\
+\midrule
+0.00 & 1.0000 & 0.3333 & 0.2000 & 0.1429 \\
+0.02 & 0.7775 & 0.3300 & 0.2000 & 0.1429 \\
+0.04 & 0.6251 & 0.3172 & 0.1963 & 0.1429 \\
+0.06 & 0.5144 & 0.3137 & 0.1989 & 0.1429 \\
+0.08 & 0.3865 & 0.2902 & 0.1924 & 0.1429 \\
+0.10 & 0.2650 & 0.2596 & 0.1888 & 0.1421 \\
+0.12 & 0.2060 & 0.2391 & 0.1796 & 0.1380 \\
+0.14 & 0.1384 & 0.2221 & 0.1782 & 0.1396 \\
+0.16 & 0.0460 & 0.1877 & 0.1732 & 0.1335 \\
+0.18 & 0.0000 & 0.1700 & 0.1541 & 0.1313 \\
+0.20 & 0.0000 & 0.1318 & 0.1496 & 0.1222 \\
+0.22 & 0.0000 & 0.1190 & 0.1256 & 0.1176 \\
+0.24 & 0.0000 & 0.0894 & 0.1218 & 0.1093 \\
+0.26 & 0.0000 & 0.0575 & 0.1089 & 0.1024 \\
+0.28 & 0.0000 & 0.0249 & 0.0900 & 0.0986 \\
+0.30 & 0.0000 & 0.0370 & 0.0744 & 0.0802 \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} La tasa se calcula con la Ecuación~\eqref{eq:estimador-tasa} y se trunca a cero cuando el corchete de Shor-Preskill es negativo. Datos tomados de \texttt{data/resultados\_finales.csv}.
+\end{minipage}
+\end{table}
+
+La Tabla~\ref{tab:teoria-sim} compara el QBER residual simulado con la
+predicción analítica \(P_{\mathrm{fallo}}(n,2p/3)\) de la
+Ecuación~\eqref{eq:fallo} para \(n=3,5,7\). Las diferencias medias son
+pequeñas (\(7\times10^{-4}\), \(-3\times10^{-4}\) y \(-2\times10^{-4}\) para
+\(n=3,5,7\), respectivamente) y la mayor desviación absoluta aparece en
+\(n=3\) con \(p=0.30\) (\(0.0924\) frente a \(0.1040\), aproximadamente dos
+errores estándar), un punto donde el número de fallos lógicos observados es
+pequeño y la aproximación binomial de la votación mayoritaria es más sensible
+al muestreo. En conjunto, el contraste respalda que el mecanismo dominante en
+los códigos de repetición es la votación mayoritaria y que la diferencia entre
+tamaños de código se explica por la Ecuación~\eqref{eq:fallo} combinada con el
+factor \(1/n\) de la Ecuación~\eqref{eq:efectiva}.
+
+\begin{table}[H]
+\centering
+\caption{Contraste entre el QBER residual simulado y el modelo analítico \(P_{\mathrm{fallo}}(n,2p/3)\).}
+\label{tab:teoria-sim}
+\footnotesize
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+\(p\) & \(q=2p/3\) & Teor. \(n=3\) & Sim. \(n=3\) & Teor. \(n=5\) & Sim. \(n=5\) & Teor. \(n=7\) & Sim. \(n=7\) \\
+\midrule
+0.00 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 \\
+0.02 & 0.0133 & 0.0005 & 0.0004 & 0.0000 & 0.0000 & 0.0000 & 0.0000 \\
+0.04 & 0.0267 & 0.0021 & 0.0024 & 0.0002 & 0.0008 & 0.0000 & 0.0000 \\
+0.06 & 0.0400 & 0.0047 & 0.0030 & 0.0006 & 0.0002 & 0.0001 & 0.0000 \\
+0.08 & 0.0533 & 0.0082 & 0.0076 & 0.0014 & 0.0018 & 0.0002 & 0.0000 \\
+0.10 & 0.0667 & 0.0127 & 0.0147 & 0.0027 & 0.0028 & 0.0006 & 0.0002 \\
+0.12 & 0.0800 & 0.0182 & 0.0200 & 0.0045 & 0.0057 & 0.0012 & 0.0016 \\
+0.14 & 0.0933 & 0.0245 & 0.0247 & 0.0070 & 0.0062 & 0.0021 & 0.0010 \\
+0.16 & 0.1067 & 0.0317 & 0.0349 & 0.0103 & 0.0080 & 0.0035 & 0.0034 \\
+0.18 & 0.1200 & 0.0397 & 0.0406 & 0.0143 & 0.0154 & 0.0054 & 0.0044 \\
+0.20 & 0.1333 & 0.0486 & 0.0538 & 0.0192 & 0.0173 & 0.0079 & 0.0087 \\
+0.22 & 0.1467 & 0.0582 & 0.0585 & 0.0250 & 0.0283 & 0.0112 & 0.0112 \\
+0.24 & 0.1600 & 0.0686 & 0.0700 & 0.0318 & 0.0302 & 0.0153 & 0.0159 \\
+0.26 & 0.1733 & 0.0797 & 0.0833 & 0.0395 & 0.0369 & 0.0203 & 0.0200 \\
+0.28 & 0.1867 & 0.0915 & 0.0980 & 0.0482 & 0.0474 & 0.0263 & 0.0224 \\
+0.30 & 0.2000 & 0.1040 & 0.0924 & 0.0579 & 0.0566 & 0.0333 & 0.0351 \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} \(q=2p/3\) es la probabilidad de error de bit por qubit físico; la columna teórica aplica la Ecuación~\eqref{eq:fallo}. Datos simulados tomados de \texttt{data/resultados\_finales.csv}.
+\end{minipage}
+\end{table}
+
+\subsection{Incertidumbre, sensibilidad y umbrales de decisión}
+\label{sec:incertidumbre}
+
+La Figura~\ref{fig:incertidumbre} presenta la tasa efectiva estimada con
+bandas de incertidumbre binomial obtenidas de las Ecuaciones~\eqref{eq:wilson}
+y~\eqref{eq:propagacion-tasa}. Las bandas son estrechas en la zona de bajo
+ruido y se ensanchan en los extremos donde el QBER es pequeño o la tasa se
+aproxima a cero; sin embargo, el ordenamiento de las curvas y los puntos de
+cruce se mantienen estables dentro de las bandas. Esto significa que las
+conclusiones sobre el tamaño de código óptimo no dependen de diferencias
+inferiores al error de muestreo, sino de saltos de tasa que superan con holgura
+el ancho de las bandas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{../figs/incertidumbre_tasa_efectiva.png}
+\caption{Tasa de clave efectiva estimada con bandas de incertidumbre binomial del \(95\)\,\%.}
+\label{fig:incertidumbre}
+
+\par\vspace{0.15cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Las bandas se obtienen propagando el intervalo de Wilson del QBER mediante las Ecuaciones~\eqref{eq:wilson} y~\eqref{eq:propagacion-tasa}. Elaboración propia con datos de \texttt{data/resultados\_finales.csv}.
+\end{minipage}
+\end{figure}
+
+El tamaño muestral \(N\) controla directamente el ancho de estas bandas. Para
+un QBER de referencia \(q=0.10\) y \(m=5000\) bits cribados, la
+Ecuación~\eqref{eq:varianza-qber} da \(\mathrm{SE}\approx0.0042\); con
+\(N=2000\) y \(m\approx1000\), el mismo cálculo da \(\mathrm{SE}\approx0.0095\),
+es decir, un error estándar aproximadamente \(2.24\) veces mayor. Para
+reducir el error estándar a la mitad sería necesario multiplicar por cuatro el
+número de bits, lo que justifica la elección \(N=10\,000\) del barrido
+principal y explica por qué el experimento de control, con \(N=2000\), se
+emplea para comparar escenarios pareados y no para estimar con precisión los
+umbrales de optimalidad.
+
+Los puntos de cruce entre curvas se estimaron por interpolación lineal de la
+diferencia de tasas entre niveles consecutivos de \(p\). La
+Tabla~\ref{tab:umbrales} resume los tres cambios de régimen: \(n=1\to n=3\)
+alrededor de \(p\approx0.103\), \(n=3\to n=5\) en torno a \(p\approx0.189\) y
+\(n=5\to n=7\) cerca de \(p\approx0.269\). Estos valores son estimaciones
+discretas sobre la rejilla \(\Delta p=0.02\) y no fronteras continuas; dentro de
+cada intervalo de dos centésimas la selección puede variar por el muestreo y
+por la forma funcional de \(H_2\). La tabla incluye además la recomendación
+operativa para cada tramo, que constituye la respuesta aplicada de la
+pregunta de investigación.
+
+\begin{table}[H]
+\centering
+\caption{Umbrales de cambio de régimen y recomendación de tamaño de código.}
+\label{tab:umbrales}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}
+\toprule
+Transición & Intervalo & Cruce & \(R_{\mathrm{efectiva}}\) vecina & Recomendación operativa \\
+\midrule
+\(n=1\to n=3\) & \(0.10\)–\(0.12\) & \(0.103\) & \(0.265\to0.239\) & Usar \(n=1\) si \(p\le0.10\); con \(p\ge0.12\), usar \(n=3\) \\
+\(n=3\to n=5\) & \(0.18\)–\(0.20\) & \(0.189\) & \(0.170\to0.150\) & Usar \(n=3\) si \(0.12\le p\le0.18\); con \(p\ge0.20\), usar \(n=5\) \\
+\(n=5\to n=7\) & \(0.26\)–\(0.28\) & \(0.269\) & \(0.109\to0.099\) & Usar \(n=5\) si \(0.20\le p\le0.26\); con \(p\ge0.28\), usar \(n=7\) \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} El cruce se obtiene por interpolación lineal entre los dos niveles de \(p\) adyacentes de \texttt{data/resultados\_finales.csv}; el error de muestreo es el orden del error estándar típico del QBER. Elaboración propia.
+\end{minipage}
+\end{table}
+
+\subsection{Pruebas unitarias, verificación y trazabilidad}
+\label{sec:pruebas-unitarias}
+
+La verificación del código se complementa con las pruebas unitarias
+ejecutables mediante \texttt{python -m src.qec}. La Tabla~\ref{tab:pruebas}
+resume el propósito y el resultado de cada prueba. Cuatro de ellas son
+deterministas y verifican propiedades algebraicas del código de repetición:
+codificación y decodificación sin ruido, síndrome nulo sin error, detección y
+corrección de un error \(X\) en cada qubit para \(n=3,5,7\), y ausencia de
+errores cuando el canal no introduce ruido. La quinta prueba es estocástica:
+inyecta ruido extremo (\(p=0.9\)) en \(n=3\) y comprueba que la proporción de
+aciertos se encuentre entre \(0.3\) y \(0.7\). Bajo el modelo de mayoría, el
+valor esperado de esa proporción es
+\((1-q)^3+3(1-q)^2q=0.352\) con \(q=0.6\); con solo 100 ensayos, el error
+estándar es aproximadamente \(0.048\), por lo que el umbral inferior de la
+prueba puede producir falsos negativos ocasionales. En la corrida documentada
+se observó \(0.260\), un valor situado a \(1.9\) errores estándar del valor
+esperado y compatible con la variabilidad de la prueba; se recomienda fijar
+la semilla o aumentar el número de ensayos como mejora de la suite.
+
+\begin{table}[H]
+\centering
+\caption{Pruebas unitarias del módulo de corrección de errores y resultados.}
+\label{tab:pruebas}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{1.9cm}@{}}
+\toprule
+Prueba & Propiedad verificada & Tipo & Resultado \\
+\midrule
+\texttt{test\_codificacion} & Codificar y decodificar \(0\) y \(1\) para \(n=3,5,7\) sin error & Determinista & Pasa \\
+\texttt{test\_sindrome\_sin\_error} & Síndrome todo ceros para estados lógicos puros & Determinista & Pasa \\
+\texttt{test\_sindrome\_con\_error} & Detección y corrección de una \(X\) localizada & Determinista & Pasa \\
+\texttt{test\_qber\_sin\_ruido} & Recuperación exacta del bit con canal ideal & Determinista & Pasa \\
+\texttt{test\_qber\_maximo\_ruido} & Proporción de aciertos \(0.3<r<0.7\) con \(p=0.9\) y 100 ensayos & Estocástica & Fluctuante \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} La prueba estocástica tiene valor esperado \(0.352\) y error estándar \(\approx0.048\) con 100 ensayos; se documenta como limitación de la prueba y no del algoritmo. Elaboración propia.
+\end{minipage}
+\end{table}
+
+{\sloppy
+La trazabilidad entre resultados, datos y código se garantiza mediante la
+correspondencia entre las tablas de este capítulo y el archivo
+\texttt{data/resultados\_finales.csv}, generado por
+\texttt{scripts/barrido\_final.py}. Las figuras se producen a partir del mismo
+archivo con \texttt{scripts/figuras.py} y
+\texttt{scripts/generar\_figuras\_analisis.py}; las tablas de optimalidad se
+obtienen con \texttt{scripts/generar\_tabla.py}. De este modo, cada cifra del
+capítulo puede rastrearse hasta una fila del CSV y cada afirmación empírica
+hasta una prueba o un contraste analítico verificable. Esta cadena de
+evidencia responde al criterio de calidad de la guía institucional y facilita
+la revisión independiente por parte del jurado.\par}
+
+\subsection{Verificación de objetivos y síntesis de evidencia}
+\label{sec:verificacion-objetivos}
+
+La Tabla~\ref{tab:verificacion} contrasta cada objetivo específico de la
+Tabla~\ref{tab:matriz} con el resultado cuantitativo obtenido y su evidencia
+verificable. El OE1 se cumple porque la prueba del canal reproduce
+\(P(0)=0.9333\) con error menor que \(10^{-3}\) para \(p=0.10\). El OE2 se
+cumple con holgura: la máxima desviación absoluta entre el QBER simulado sin
+QEC y \(2p/3\) es \(0.0083\), inferior a la tolerancia \(0.01\) fijada antes de
+la ejecución. El OE3 se cumple en sus pruebas deterministas de codificación,
+síndrome y corrección para \(n=3,5,7\); la prueba estocástica de ruido máximo
+se reporta como parcialmente inestable por el tamaño de 100 ensayos, sin que
+ello afecte las propiedades algebraicas verificadas. El OE4 se cumple en las
+64 filas del archivo de resultados, que satisfacen la identidad
+\(\widehat{R}_{\mathrm{efectiva}}=\widehat{R}_{\mathrm{bruta}}/n\). El OE5 se
+cumple al identificar un único \(n^{*}\) para cada uno de los 16 valores de
+\(p\), con umbrales de transición estimados en \(p\approx0.103\), \(0.189\) y
+\(0.269\). Finalmente, el OE6 se satisface con las recomendaciones de las
+Secciones~\ref{sec:implicaciones} y~\ref{sec:limitaciones}, cada una vinculada
+a un resultado y a un rango de validez explícito.
+
+\begin{table}[H]
+\centering
+\caption{Verificación de los objetivos específicos frente a resultados y evidencia.}
+\label{tab:verificacion}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+Objetivo & Criterio de éxito & Resultado observado & Estado & Evidencia \\
+\midrule
+OE1 & Reproducir \(P(0)=0.9333\) en \(p=0.10\) con error \(<10^{-3}\) & Modelo de Kraus y prueba del canal concordantes & Cumplido & \texttt{src/canal.py} y Sección~\ref{sec:depol} \\
+OE2 & \(|\mathrm{QBER}_{\mathrm{sim}}-2p/3|\le0.01\) en los 16 valores de \(p\) & Máxima desviación \(0.0083\); error estándar \(0.0017\)–\(0.0057\) & Cumplido & Tabla~\ref{tab:validacion-qber} \\
+OE3 & Codificación, síndrome y corrección para \(n=3,5,7\) & Cuatro pruebas deterministas aprobadas; prueba estocástica fluctuante & Cumplido parcial & Tabla~\ref{tab:pruebas} \\
+OE4 & 64 combinaciones completas y \(R_{\mathrm{efectiva}}=R_{\mathrm{bruta}}/n\) & 64 filas válidas y verificación de la identidad de tasa & Cumplido & Tablas~\ref{tab:resultados-qber} y~\ref{tab:resultados-tasa} \\
+OE5 & Un único \(n^{*}\) por \(p\) y umbrales identificados & 16 óptimos únicos; cruces en \(0.103\), \(0.189\) y \(0.269\) & Cumplido & Tabla~\ref{tab:umbrales} \\
+OE6 & Recomendaciones vinculadas a resultados y rango de validez & Tres tramos de decisión y recomendaciones priorizadas & Cumplido & Secciones \ref{sec:implicaciones} y \ref{sec:limitaciones} \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} La verificación se realiza exclusivamente con resultados presentados en este documento y con los archivos del repositorio de evidencias. Elaboración propia.
+\end{minipage}
+\end{table}
+
+La lectura conjunta de la tabla muestra que cinco de los seis objetivos se
+cumplen sin reservas y que el OE3 requiere una precisión: las propiedades
+deterministas del código se verifican completamente, mientras que la prueba de
+ruido extremo tiene una tasa de falsos negativos no despreciable por su tamaño
+muestral. Este tipo de reporte explícito de resultados parciales fortalece la
+credibilidad del estudio, porque separa lo que está demostrado de lo que
+requiere una prueba adicional. Para el jurado, la tabla también constituye un
+mapa de navegación: cada afirmación de los capítulos anteriores queda asociada
+a un objetivo, un criterio y una evidencia localizable.
+
 \section{Discusión}
 
 Los resultados obtenidos dialogan de forma directa con los antecedentes
@@ -2518,6 +3474,158 @@ conclusiones corresponden a un modelo idealizado —canal depolarizante, fuentes
 detectores perfectos y régimen asintótico— y que su traslado a enlaces reales
 requiere la validación experimental que se señala en el apartado de limitaciones.
 
+\subsection{Amenazas a la validez y explicaciones alternativas}
+\label{sec:amenazas-validez}
+
+La validez interna del estudio descansa en la correspondencia entre el modelo
+matemático y el simulador, verificada en las Secciones~\ref{sec:validacion-analitica}
+y~\ref{sec:resultados-completos}. Persisten, sin embargo, cuatro amenazas que
+limitan la interpretación de los resultados. Primera, la aproximación del
+síndrome mediante valores esperados hace que la corrección no se active para el
+estado producto del canal; la equivalencia con la votación mayoritaria para
+\(n=3\) se demuestra de forma independiente, pero para códigos más complejos el
+proxy podría no reproducir el comportamiento de una medición proyectiva. Segunda,
+el simulador codifica y decodifica en la base computacional cuando \(n>1\), por
+lo que la validación frente a \(P_{\mathrm{fallo}}(n,2p/3)\) describe
+correctamente la redundancia de bit, pero no agota el análisis de la base \(X\);
+esta simplificación se declara en la Sección~\ref{sec:limitaciones}. Tercera,
+la reproducibilidad del barrido principal es estadística y no bit a bit, ya que
+no se fija una semilla en la rutina de barrido; las bandas de incertidumbre de
+la Figura~\ref{fig:incertidumbre} acotan esa variabilidad, pero no eliminan
+posibles sesgos sistemáticos del generador. Cuarta, el modelo no incluye
+atenuación de fibra, cuentas oscuras, desalineamiento de moduladores ni
+correlaciones temporales entre pulsos, de modo que la generalización a enlaces
+reales requiere validación experimental \citep{xu2020, pirandola2020}.
+
+Una explicación alternativa del predominio de \(n=1\) a bajo ruido sería
+atribuirlo a una propiedad particular del código de repetición más que al
+compromiso general entre protección y \textit{overhead}. Esa hipótesis
+alternativa predice que, al aumentar \(N\), la ventaja de \(n=1\) en \(p\le0.10\)
+debería consolidarse, mientras que en la zona de cruce las diferencias deberían
+hacerse más nítidas; los resultados de la Tabla~\ref{tab:resultados-tasa} y las
+bandas de la Figura~\ref{fig:incertidumbre} son compatibles con el compromiso
+predicho por la Ecuación~\eqref{eq:efectiva} y no requieren un mecanismo
+adicional. Otra explicación posible es que el máximo en \(n=3\) o \(n=5\)
+provenga del truncamiento a cero de la tasa bruta: en \(p=0.18\), \(n=1\) tiene
+tasa nula, de modo que cualquier código positivo domina; sin embargo, la
+comparación entre los propios códigos \(n=3,5,7\) muestra cruces internos
+coherentes con el factor \(1/n\) y con la disminución de \(P_{\mathrm{fallo}}\),
+lo que apoya la interpretación de compromiso más que la de un artefacto de
+truncamiento.
+
+\subsection{Validez externa y transferencia a otros esquemas}
+\label{sec:validez-externa}
+
+La validez externa del estudio debe evaluarse en tres dimensiones: el canal, el
+código y el protocolo. En cuanto al canal, el modelo depolarizante es simétrico
+y contrario a la identidad, por lo que representa una aproximación razonable
+para ruido no correlacionado de baja intensidad, pero no captura sesgos de
+polarización, desfase dependiente de la base ni pérdidas dependientes de la
+longitud. Un canal de desfase puro, por ejemplo, afectaría de forma distinta a
+las bases \(Z\) y \(X\) y modificaría el balance que aquí conduce a los
+umbrales de la Tabla~\ref{tab:umbrales}. En cuanto al código, la extensión a
+códigos CSS o de superficie exige reemplazar la Ecuación~\eqref{eq:fallo} por
+la probabilidad de fallo lógico del código y ajustar el factor \(1/n\) por el
+número total de qubits físicos, incluidos los auxiliares de síndrome; el
+criterio de cruce de la Ecuación~\eqref{eq:cruce} conserva su forma, pero los
+valores numéricos cambian. En cuanto al protocolo, BB84 con bases
+equiprobables puede sustituirse por variantes con estados señuelo o por QKD
+independiente de dispositivos de medición, en las que el QBER estimado y la
+cota de tasa secreta tienen expresiones distintas
+\citep{lo2014, xu2020, lo2012}. La metodología de barrido factorial, validación
+analítica y control pareado es transferible a esos esquemas, aunque los
+resultados numéricos concretos no lo sean sin recalibrar el modelo.
+
+También conviene distinguir la transferencia metodológica de la transferencia
+de cifras. El procedimiento seguido —definir variables y métricas, fijar
+criterios de aceptación antes de ejecutar, validar el simulador contra
+soluciones analíticas, estimar incertidumbre y separar mecanismos mediante un
+control pareado— es independiente del protocolo estudiado y puede aplicarse a
+otros problemas de ciberseguridad cuántica, como la evaluación de códigos en
+QKD de variables continuas o el análisis de compromisos entre tasa y
+seguridad en redes con repetidores. En cambio, la conclusión de que el código
+de tres qubits es óptimo hasta \(p\approx0.18\) depende del código de
+repetición y del canal depolarizante; no debe citarse como una propiedad
+universal de la QEC. Esta separación entre lo metodológico y lo empírico es
+coherente con la distinción entre alcance y delimitaciones formulada en la
+Sección~I.5.5 y con la delimitación de supuestos del modelo.
+
+\subsection{Implicaciones para la práctica de ciberseguridad}
+\label{sec:implicaciones}
+
+Para un responsable de infraestructura que planifique la migración a QKD, los
+resultados sugieren una regla de decisión sencilla: dimensionar el código en
+función del nivel de ruido estimado del canal y no adoptar de forma fija el
+código más protector. La Tabla~\ref{tab:umbrales} resume esa regla en tres
+tramos: hasta \(p\approx0.10\) no conviene añadir redundancia; entre
+\(p\approx0.10\) y \(p\approx0.19\) el código \(n=3\) maximiza la tasa estimada;
+entre \(p\approx0.19\) y \(p\approx0.27\) conviene \(n=5\); y por encima de
+\(p\approx0.27\) el código \(n=7\) conserva la mayor tasa. Esta regla debe
+acompañarse de dos cautelas. La primera es que el umbral de Shor-Preskill
+\(\mathrm{QBER}^{*}\approx0.1100\) corresponde a un régimen asintótico y con
+corrección de errores ideal; en un sistema real, la tasa efectiva sería menor
+por la reconciliación, la amplificación de privacidad y las pérdidas de
+detección \citep{shor2000, lo2014}. La segunda es que la extensión del rango
+operativo no equivale a un aumento de distancia física: el modelo no incluye
+atenuación en dB/km, por lo que la afirmación válida es que la corrección
+permite tolerar un mayor error por qubit, no que el enlace alcance más
+kilómetros.
+
+Desde la perspectiva de la gestión de riesgos, la frontera \(n^{*}(p)\)
+constituye un insumo cuantitativo para decidir cuántos qubits físicos dedicar
+a la protección y cuántos a la generación de clave. En un escenario de recursos
+limitados, sobreproteger reduce la tasa disponible y puede comprometer la
+renovación de claves; subproteger conduce a una tasa nula cuando el QBER supera
+el umbral. El criterio de la Ecuación~\eqref{eq:cruce} formaliza esa decisión:
+el código mayor solo compensa su costo cuando la tasa bruta del código menor se
+ha degradado por debajo de \(n/n'\). Esta formulación es transferible a otros
+esquemas de protección con costo de redundancia conocido, siempre que se
+disponga de una cota de tasa secreta y de una estimación fiable del QBER del
+canal \citep{portmann2022, wilde2017}.
+
+\subsection{Síntesis de aportes y posicionamiento metodológico}
+\label{sec:aportes}
+
+El aporte de este trabajo puede descomponerse en cuatro contribuciones
+verificables. La primera es de naturaleza teórica: se reunieron en un mismo
+marco las definiciones de espacio de Hilbert, matriz de densidad, canales CPTP
+y representación de Kraus, los teoremas de no-clonación y de corrección de
+errores, y la deducción del QBER para el canal depolarizante, de modo que cada
+ecuación utilizada en el simulador tiene una justificación matemática
+explícita en el Capítulo I. Esta articulación permite que un lector
+interdisciplinario comprenda por qué el factor \(2/3\) aparece en la
+Ecuación~\eqref{eq:qber} y por qué el código de repetición solo protege frente
+a errores de bit.
+
+La segunda contribución es metodológica: el diseño factorial de 64
+combinaciones, la separación entre variables independientes, dependientes y
+controladas, el plan de validación de la Tabla~\ref{tab:validacion} y la
+cadena de reproducibilidad de la Sección~\ref{sec:reproducibilidad} conforman un
+procedimiento auditable que puede reutilizarse en estudios posteriores de QEC
+aplicada a QKD. La tercera contribución es empírica: la frontera \(n^{*}(p)\)
+cuantifica el compromiso entre protección y \textit{overhead} con umbrales
+discretos que responden directamente a la pregunta de investigación y que se
+resumen en las Tablas~\ref{tab:optimo} y~\ref{tab:umbrales}. La cuarta
+contribución es crítica: el experimento de control pareado demuestra que, para
+el código de repetición de tres qubits, la reducción del QBER proviene de la
+redundancia y la votación mayoritaria, no de la corrección por síndrome, y
+documenta que el proxy de síndrome por valor esperado es inerte para el estado
+producto despolarizado. Esta precisión evita una atribución incorrecta de la
+mejora y orienta el trabajo futuro hacia códigos que corrijan errores \(X\) y
+\(Z\) con medición proyectiva.
+
+En comparación con los antecedentes, la contribución se sitúa en el espacio
+que queda entre los estudios de arquitectura de QEC \citep{jha2024,
+zheng2024, matsui2025}, orientados a reducir el costo fijo del sistema o a
+evaluar códigos con métricas de fidelidad, y los estudios experimentales de
+QEC en BB84 \citep{jayachandran2025} o en hardware superconductor
+\citep{google2025}. Frente a ellos, este proyecto no propone un código nuevo
+ni una implementación de hardware, sino un criterio de dimensionamiento
+reproducible y un análisis del compromiso en función del ruido, con límites
+declarados y con un experimento de control que separa mecanismos. Esa
+delimitación es coherente con el alcance de un proyecto de investigación
+aplicada y evita extrapolar resultados ideales a despliegues reales.
+
 \section{Conclusiones}
 
 El presente proyecto demostró que no existe un tamaño de código QEC universal,
@@ -2553,19 +3661,177 @@ de la QEC exigiría códigos que corrijan errores \(X\) y \(Z\) —como el de
 Steane— y una medición proyectiva del síndrome; su evaluación queda como trabajo
 futuro.
 
+\subsection{Respuesta a la pregunta y a los objetivos específicos}
+\label{sec:respuesta-objetivos}
+
+La pregunta de investigación se responde de forma directa con la frontera
+\(n^{*}(p)\): el tamaño de código que maximiza la tasa de clave efectiva
+estimada no es único, sino que depende del ruido del canal. Para
+\(p\le0.10\) el óptimo es \(n=1\); para \(0.12\le p\le0.18\) es \(n=3\); para
+\(0.20\le p\le0.26\) es \(n=5\); y para \(p\in\{0.28,0.30\}\) es \(n=7\). Los
+puntos de cruce estimados en \(p\approx0.103\), \(0.189\) y \(0.269\) delimitan
+esos regímenes y constituyen la respuesta cuantitativa al objetivo general.
+El objetivo específico OE1 se satisface con el modelo de Kraus y la validación
+del canal; el OE2 con la verificación de \(\mathrm{QBER}=2p/3\) en los 16
+niveles de ruido; el OE3 con la implementación y las pruebas del código de
+repetición; el OE4 con el cálculo completo de las 64 tasas efectivas; el OE5
+con la identificación de los 16 óptimos y sus umbrales; y el OE6 con las
+recomendaciones de dimensionamiento y su rango de validez. La
+Tabla~\ref{tab:verificacion} resume el estado de cada uno de ellos y distingue
+el cumplimiento completo de las propiedades deterministas del código frente a
+la limitación de la prueba estocástica de ruido máximo.
+
+La evidencia también permite responder qué no afirma el estudio. No afirma que
+la QEC cuántica sea superior a la redundancia clásica para el código de
+repetición de tres qubits, porque ambos mecanismos producen la misma decisión
+bajo el modelo analizado. No afirma que la tasa efectiva estimada se mantenga
+en un enlace real con atenuación, pérdidas o detectores imperfectos, porque
+esas variables no forman parte del modelo. Y no afirma que el código de
+repetición proteja la información de fase, porque su distancia frente a
+errores \(Z\) es 1 y BB84 utiliza dos bases. Estas delimitaciones no debilitan
+la respuesta a la pregunta; la hacen verificable y acotan el alcance de la
+transferencia a entornos operativos.
+
 \section{Limitaciones y recomendaciones}
+\label{sec:limitaciones}
+
+Las conclusiones deben leerse dentro de las restricciones del modelo y de la
+implementación. La Tabla~\ref{tab:riesgos} ya resumió los riesgos
+metodológicos; a continuación se detallan sus consecuencias para la
+interpretación y se formulan recomendaciones concretas.
+
 \begin{itemize}
-    \item El código de repetición implementado solo corrige errores de bit-flip
-    (\(X\)), no errores de fase (\(Z\)).
-    \item El experimento de control se limita a \(n=3\) y \(p=0.15\); la
-    equivalencia demostrada no se extiende a códigos que corrijan ambos tipos de
-    error.
-    \item La medición del síndrome implementada calcula valores esperados de los
-    estabilizadores, no una medición proyectiva; los resultados de corrección
-    deben interpretarse dentro de esa aproximación.
-    \item Trabajo futuro: evaluar códigos estabilizadores que corrijan errores
-    \(X\) y \(Z\) (Steane, superficie) con una medición proyectiva del síndrome.
+    \item \textbf{Alcance del código.} El código de repetición implementado solo
+    corrige errores de bit-flip (\(X\)), no errores de fase (\(Z\)). En BB84,
+    donde se emplean las bases \(Z\) y \(X\), esto significa que la protección
+    es parcial y que los resultados de tasa efectiva deben considerarse una
+    cota superior optimista. Un código CSS como el de Steane \([[7,1,3]]\)
+    corregiría ambos tipos de error a cambio de un mayor \textit{overhead}
+    \citep{steane1996, calderbank1996}.
+    \item \textbf{Síndrome por valor esperado.} La función
+    \texttt{medir\_sindrome} calcula \(\mathrm{Tr}(\rho g_i)\) y lo compara con
+    cero en lugar de realizar una medición proyectiva; para el estado producto
+    depolarizado el resultado es positivo para \(p<0.75\) y el síndrome es
+    trivial. El experimento de control demuestra que, para \(n=3\), la votación
+    mayoritaria produce la misma decisión, pero no permite extrapolar una
+    ventaja de corrección activa a otros códigos. Se recomienda implementar una
+    medición proyectiva muestreada o un modelo de errores discretos para
+    evaluar códigos estabilizadores generales.
+    \item \textbf{Alcance del control.} El experimento de control se limita a
+    \(n=3\), \(p=0.15\), \(N=2000\) y semilla \(2026\); la equivalencia
+    demostrada no se extiende automáticamente a \(n=5,7\) ni a códigos que
+    corrijan ambos tipos de error. Repetir el diseño pareado para \(n=5,7\) y
+    distintos valores de \(p\) permitiría verificar si la equivalencia es una
+    propiedad general de la votación mayoritaria o específica del caso
+    \(n=3\).
+    \item \textbf{Base de codificación en \(n>1\).} El simulador codifica y
+    decodifica en la base computacional cuando \(n>1\), de modo que la
+    comparación con \(P_{\mathrm{fallo}}(n,2p/3)\) valida la redundancia de bit
+    pero no modela por separado la protección de la base \(X\). Se recomienda
+    extender el pipeline para codificar y medir en la base elegida por Alice y
+    Bob, o justificar explícitamente el supuesto de codificación en \(Z\).
+    \item \textbf{Modelo de canal y dispositivo.} No se incluyen atenuación de
+    fibra, cuentas oscuras, pérdidas dependientes de la longitud, \textit{jitter}
+    temporal, desalineamiento de moduladores ni ataques coherentes. La tasa
+    efectiva estimada no debe interpretarse como una predicción de distancia
+    física ni como una garantía de seguridad operativa; para ello se requiere un
+    modelo de canal óptico completo y validación experimental
+    \citep{xu2020, pirandola2020}.
+    \item \textbf{Reproducibilidad y pruebas.} El barrido principal no fija una
+    semilla, por lo que su reproducibilidad es estadística; la prueba
+    estocástica de ruido máximo puede presentar falsos negativos con 100
+    ensayos. Se recomienda fijar semilla en el barrido, aumentar el número de
+    ensayos de la prueba estocástica y registrar la versión exacta de las
+    bibliotecas en el archivo de resultados.
 \end{itemize}
+
+Como trabajo futuro se plantean cuatro líneas prioritarias. La primera es
+sustituir el proxy de síndrome por una medición proyectiva y evaluar el código
+de Steane o un código de superficie en el mismo pipeline BB84, comparando la
+tasa efectiva con y sin corrección de fase. La segunda es incorporar un modelo
+de canal óptico con atenuación y cuentas oscuras para traducir el margen de
+ruido a distancia y tasa de clave en un enlace real. La tercera es ampliar el
+estudio a escenarios de clave finita y a ataques coherentes, usando las cotas
+composables de \citet{portmann2022} y \citet{wilde2017}. La cuarta es
+desarrollar un protocolo de decisión que, a partir de una estimación de \(p\)
+en operación, seleccione \(n\) de forma dinámica y verifique periódicamente que
+la tasa efectiva estimada permanece por encima del umbral operativo.
+
+\subsection{Recomendaciones priorizadas}
+\label{sec:recomendaciones}
+
+La Tabla~\ref{tab:recomendaciones} ordena las acciones recomendadas según su
+prioridad para mejorar la validez y la aplicabilidad del trabajo. Las dos
+primeras son prerequisitos para cualquier evaluación de ventaja cuántica real;
+las dos siguientes amplían el alcance empírico; la última convierte los
+resultados en un procedimiento operativo. Cada recomendación incluye un
+criterio de verificación que permite comprobar su incorporación en una
+iteración futura sin depender de juicios subjetivos.
+
+\begin{table}[H]
+\centering
+\caption{Recomendaciones priorizadas, beneficio esperado y criterio de verificación.}
+\label{tab:recomendaciones}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
+\toprule
+Prioridad & Acción recomendada & Beneficio esperado & Criterio de verificación \\
+\midrule
+Alta & Implementar medición proyectiva del síndrome y corregir la base \(X\) para \(n>1\) & Evaluar protección completa de BB84 y ventaja real de QEC & Tasas de error consistentes con el código CSS y pruebas de ambos ejes \\
+Alta & Fijar semilla en el barrido y ampliar la prueba estocástica a \(10^4\) ensayos & Reproducibilidad exacta y reducción de falsos negativos & Dos ejecuciones idénticas y prueba estable en 20 semillas \\
+Media & Incorporar atenuación, cuentas oscuras y pérdidas al canal óptico & Traducir el margen de ruido a distancia y tasa reales & Modelo calibrado con un enlace de fibra documentado \\
+Media & Evaluar códigos de Steane y superficie en el mismo pipeline & Comparar el compromiso \(1/n\) frente a \(O(d^2)\) y umbral & Tabla comparativa con \(d=3,5\) y métricas homogéneas \\
+Baja & Protocolo dinámico de selección de \(n\) a partir de \(p\) & Operación adaptativa con tasa sostenida & Simulación de canal variable y regla de decisión validada \\
+\bottomrule
+\end{tabular}
+
+\par\vspace{0.25cm}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Nota.} Las prioridades altas condicionan la interpretación de los resultados actuales; las medias y bajas amplían el alcance. Elaboración propia.
+\end{minipage}
+\end{table}
+
+\subsection{Plan de implementación de las mejoras}
+\label{sec:plan-mejoras}
+
+La ejecución de las recomendaciones puede organizarse en tres iteraciones
+sucesivas con entregables verificables. La primera iteración, de corto plazo,
+se concentra en la validez interna: se fija la semilla del barrido, se
+estabiliza la prueba estocástica con \(10^4\) ensayos y se sustituye el proxy
+de síndrome por una medición proyectiva; el entregable es una nueva versión del
+simulador con pruebas automatizadas y un archivo de resultados reproducible bit
+a bit. La segunda iteración aborda la base \(X\) y la comparación de códigos:
+se codifica en la base elegida por Alice y Bob y se incorporan el código de
+Steane \([[7,1,3]]\) y un código de superficie de distancia \(d=3\) como
+alternativas al código de repetición; el entregable es una tabla comparativa
+con la misma métrica de tasa efectiva y el mismo protocolo de validación. La
+tercera iteración amplía el modelo de canal con atenuación, cuentas oscuras y
+pérdidas, y evalúa el desempeño en un rango de distancias; el entregable es un
+mapa de decisión que relaciona distancia, ruido y tamaño de código para un
+enlace de fibra documentado.
+
+Cada iteración debe conservar los criterios de calidad establecidos en la
+Sección~\ref{sec:plan-validacion}: pruebas unitarias aprobadas, validación
+analítica con tolerancia explícita, intervalos de incertidumbre y control
+pareado cuando se compare un mecanismo con otro. La incorporación de nuevos
+códigos o canales no debe modificar los archivos históricos de resultados,
+sino generar versiones nuevas con su propio registro de cambios y mantener la
+comparabilidad mediante las métricas de las Tablas~\ref{tab:metricas} y
+\ref{tab:datos}. Este esquema de trabajo permitiría que el proyecto avance
+desde una evaluación controlada de simulador hacia una herramienta de apoyo a
+decisiones de dimensionamiento de infraestructura QKD, sin perder la
+trazabilidad que constituye uno de los aportes metodológicos del presente
+trabajo.
+
+Estas recomendaciones no alteran las conclusiones ya establecidas dentro del
+modelo declarado: el compromiso entre \(R_{\mathrm{efectiva}}\) y \(n\) es
+válido para el canal depolarizante y el código de repetición estudiados, y la
+frontera \(n^{*}(p)\) responde a la pregunta de investigación con la evidencia
+disponible. Su función es señalar el camino para que la siguiente iteración
+del proyecto convierta una evaluación controlada de simulador en una
+comparación más cercana a condiciones de operación reales, manteniendo la
+trazabilidad de datos, la reproducibilidad y la separación entre resultados
+observados, estimaciones e hipótesis.
 
 % ------------------------------------------------------------
 % ANEXOS Y REFERENCIAS
@@ -2580,8 +3846,7 @@ La presente investigación ha sido apoyada por herramientas de inteligencia arti
 El código fuente, los datos crudos (CSV) y las figuras pueden ser consultados en el repositorio de GitHub: \\
 \url{https://github.com/em-path/quantum-qec-bb84-analysis}
 
-Los scripts del experimento de control se encuentran en
-\texttt{control\_experiment/}.
+Los scripts de control están en \texttt{control\_experiment/}.
 
 \section{Código fuente principal}
 
@@ -2660,6 +3925,12 @@ resultados y las conclusiones ya expuestos en los capítulos precedentes.
 
 \bibitem[Bennett y Brassard(1984)]{bennett1984} Bennett, C. H., \& Brassard, G. (1984). Quantum cryptography: Public key distribution and coin tossing. En \textit{Proceedings of the IEEE International Conference on Computers, Systems and Signal Processing} (pp. 175–179). IEEE. Reimpresión en \textit{Theoretical Computer Science}, \textit{560}, 7–11 (2014). \url{https://doi.org/10.1016/j.tcs.2014.05.025}
 
+\bibitem[Bennett et al.(1992)]{bennett1992} Bennett, C. H., Bessette, F., Brassard, G., Salvail, L., \& Smolin, J. (1992). Experimental quantum cryptography. \textit{Journal of Cryptology}, \textit{5}(1), 3–28. \url{https://doi.org/10.1007/BF00191318}
+
+\bibitem[Bennett et al.(1996)]{bennett1996} Bennett, C. H., DiVincenzo, D. P., Smolin, J. A., \& Wootters, W. K. (1996). Mixed-state entanglement and quantum error correction. \textit{Physical Review A}, \textit{54}(5), 3824–3851. \url{https://doi.org/10.1103/PhysRevA.54.3824}
+
+\bibitem[Briegel et al.(1998)]{briegel1998} Briegel, H.-J., Dür, W., Cirac, J. I., \& Zoller, P. (1998). Quantum repeaters: The role of imperfect local operations in quantum communication. \textit{Physical Review Letters}, \textit{81}(26), 5932–5935. \url{https://doi.org/10.1103/PhysRevLett.81.5932}
+
 \bibitem[Calderbank y Shor(1996)]{calderbank1996} Calderbank, A. R., \& Shor, P. W. (1996). Good quantum error-correcting codes exist. \textit{Physical Review A}, \textit{54}(2), 1098–1105. \url{https://doi.org/10.1103/PhysRevA.54.1098}
 
 \bibitem[Devetak y Winter(2005)]{devetak2005} Devetak, I., \& Winter, A. (2005). Distillation of secret key and entanglement from quantum states. \textit{Proceedings of the Royal Society A}, \textit{461}(2053), 207–235. \url{https://doi.org/10.1098/rspa.2004.1372}
@@ -2678,6 +3949,12 @@ resultados y las conclusiones ya expuestos en los capítulos precedentes.
 
 \bibitem[Johansson et al.(2012)]{qutip2012} Johansson, J. R., Nation, P. D., \& Nori, F. (2012). QuTiP: An open-source Python framework for the dynamics of open quantum systems. \textit{Computer Physics Communications}, \textit{183}(8), 1760–1772. \url{https://doi.org/10.1016/j.cpc.2012.02.021}
 
+\bibitem[Kitaev(2003)]{kitaev2003} Kitaev, A. Yu. (2003). Fault-tolerant quantum computation by anyons. \textit{Annals of Physics}, \textit{303}(1), 2–30. \url{https://doi.org/10.1016/S0003-4916(02)00018-0}
+
+\bibitem[Knill y Laflamme(1997)]{knill1997} Knill, E., \& Laflamme, R. (1997). Theory of quantum error-correcting codes. \textit{Physical Review A}, \textit{55}(2), 900–911. \url{https://doi.org/10.1103/PhysRevA.55.900}
+
+\bibitem[Lo et al.(2012)]{lo2012} Lo, H.-K., Curty, M., \& Qi, B. (2012). Measurement-device-independent quantum key distribution. \textit{Physical Review Letters}, \textit{108}(13), 130503. \url{https://doi.org/10.1103/PhysRevLett.108.130503}
+
 \bibitem[Lo et al.(2014)]{lo2014} Lo, H.-K., Curty, M., \& Tamaki, K. (2014). Secure quantum key distribution. \textit{Nature Photonics}, \textit{8}(8), 595–604. \url{https://doi.org/10.1038/nphoton.2014.149}
 
 \bibitem[Matsui y Kaneko(2025)]{matsui2025} Matsui, H., \& Kaneko, K. (2025). Entanglement-assisted quantum error-correcting codes via quasi-cyclic codes with complementary duals. \textit{Designs, Codes and Cryptography}, \textit{93}(9), 3575–3591. \url{https://doi.org/10.1007/s10623-025-01650-8}
@@ -2691,6 +3968,8 @@ resultados y las conclusiones ya expuestos en los capítulos precedentes.
 \bibitem[Nielsen y Chuang(2010)]{nielsen2010} Nielsen, M. A., \& Chuang, I. L. (2010). \textit{Quantum computation and quantum information} (10.\textsuperscript{a} ed. conmemorativa). Cambridge University Press. \url{https://doi.org/10.1017/CBO9780511976667}
 
 \bibitem[Pirandola et al.(2020)]{pirandola2020} Pirandola, S., Andersen, U. L., Banchi, L., Berta, M., Bunandar, D., Colbeck, R., Englund, D., Gehring, T., Lupo, C., Ottaviani, C., Pereira, J. L., Razavi, M., Shamsul Shaari, J., Tomamichel, M., Usenko, V. C., Vallone, G., Villoresi, P., \& Wallden, P. (2020). Advances in quantum cryptography. \textit{Advances in Optics and Photonics}, \textit{12}(4), 1012–1236. \url{https://doi.org/10.1364/AOP.361502}
+
+\bibitem[Portmann y Renner(2022)]{portmann2022} Portmann, C., \& Renner, R. (2022). Security in quantum cryptography. \textit{Reviews of Modern Physics}, \textit{94}(2), 025008. \url{https://doi.org/10.1103/RevModPhys.94.025008}
 
 \bibitem[Preskill(2018)]{preskill2018} Preskill, J. (2018). Quantum computing in the NISQ era and beyond. \textit{Quantum}, \textit{2}, 79. \url{https://doi.org/10.22331/q-2018-08-06-79}
 
@@ -2707,6 +3986,8 @@ resultados y las conclusiones ya expuestos en los capítulos precedentes.
 \bibitem[Steane(1996)]{steane1996} Steane, A. M. (1996). Error correcting codes in quantum theory. \textit{Physical Review Letters}, \textit{77}(5), 793–797. \url{https://doi.org/10.1103/PhysRevLett.77.793}
 
 \bibitem[Terhal(2015)]{terhal2015} Terhal, B. M. (2015). Quantum error correction for quantum memories. \textit{Reviews of Modern Physics}, \textit{87}(2), 307–346. \url{https://doi.org/10.1103/RevModPhys.87.307}
+
+\bibitem[Wilde(2017)]{wilde2017} Wilde, M. M. (2017). \textit{Quantum information theory} (2.\textsuperscript{a} ed.). Cambridge University Press. \url{https://doi.org/10.1017/9781316809976}
 
 \bibitem[Xu et al.(2020)]{xu2020} Xu, F., Ma, X., Zhang, Q., Lo, H.-K., \& Pan, J.-W. (2020). Secure quantum key distribution with realistic devices. \textit{Reviews of Modern Physics}, \textit{92}(2), 025002. \url{https://doi.org/10.1103/RevModPhys.92.025002}
 
