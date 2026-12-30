@@ -1,0 +1,34 @@
+PIA QEC BB84 - REPOSITORIO
+==========================
+
+Proyecto de investigacion aplicada (UTM): correccion de errores cuanticos y
+tasa de clave segura en el protocolo BB84 bajo canales ruidosos.
+
+Estructura
+----------
+pdf/                  PDFs finales:
+                        reporte-final.pdf     (informe final, 113 paginas)
+                        articulo_ieee.pdf     (articulo IEEE, 6 paginas)
+                        presentacion_final.pdf (presentacion Beamer, 19 diapositivas)
+editable/             Fuentes LaTeX editables de los tres documentos, sus figuras
+                      (editable/figs/), los modulos incrustados (editable/src/),
+                      compilar.ps1 y LEEME.txt con las instrucciones de compilacion.
+src/                  Modulos de simulacion: canal, BB84, QEC y pipeline integrado.
+scripts/              Scripts de barrido de parametros y generacion de figuras.
+data/                 Resultados del barrido (final_results.csv, optimal_n.csv).
+figs/                 Figuras PNG del proyecto (300 DPI).
+control_experiment/   Scripts del experimento de control (QEC vs. redundancia).
+requirements.txt      Dependencias Python (QuTiP 5.x, NumPy, SciPy, Matplotlib, pandas, seaborn).
+prueba_control_gemela.py  Shim de compatibilidad del experimento de control pareado.
+
+Compilacion de los documentos
+-----------------------------
+Ver editable/LEEME.txt. Resumen: ejecutar desde editable/
+    powershell -ExecutionPolicy Bypass -File .\compilar.ps1
+El articulo se compila con pdflatex, el informe con xelatex (requiere Arial) y
+la presentacion con pdflatex. El articulo se compila primero porque el informe
+lo incrusta como Anexo B.
+
+Reproduccion de la simulacion
+-----------------------------
+Ver requirements.txt y los scripts en scripts/ y control_experiment/.

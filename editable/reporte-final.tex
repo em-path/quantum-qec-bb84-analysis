@@ -117,7 +117,7 @@
 \lstset{style=pythonstyle}
 
 % Ruta de las imágenes (busca en la carpeta figs que está un nivel arriba)
-\graphicspath{{../figs/}}
+\graphicspath{{figs/}}
 
 % Rotulación de tablas en español académico (APA: «Tabla», no «Cuadro»)
 \addto\captionsspanish{%
@@ -2750,7 +2750,7 @@ qubits pero ya no puede generar clave.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{../figs/qber_vs_p.png}
+\includegraphics[width=\textwidth]{figs/qber_vs_p.png}
 \caption{QBER en función de la probabilidad de error por qubit \(p\), para
 \(n=1\) (sin QEC), \(3\), \(5\) y \(7\).}
 \label{fig:qber}
@@ -2801,7 +2801,7 @@ superior en todos los regímenes.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{../figs/tasa_efectiva_vs_p.png}
+\includegraphics[width=\textwidth]{figs/tasa_efectiva_vs_p.png}
 \caption{Tasa de clave efectiva estimada \(R_{\text{efectiva}}\) en función de
 \(p\) para \(n=1,3,5,7\).}
 \label{fig:tasa}
@@ -2893,7 +2893,7 @@ figura puede leerse sin depender del color.
 \vspace*{\fill}
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{../figs/mapa_calor.png}
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{figs/mapa_calor.png}
 \caption{Tasa de clave efectiva estimada \(R_{\text{efectiva}}\) en función de \((p,n)\).}
 \label{fig:mapa}
 
@@ -3064,7 +3064,7 @@ código.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{../figs/validacion_modelo_analitico.png}
+\includegraphics[width=\textwidth]{figs/validacion_modelo_analitico.png}
 \caption{Validación analítica del simulador: (a) BB84 sin QEC frente a \(2p/3\); (b) QBER residual de los códigos de repetición frente a \(P_{\mathrm{fallo}}(n,2p/3)\).}
 \label{fig:validacion-modelo}
 
@@ -3230,7 +3230,7 @@ el ancho de las bandas.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\textwidth]{../figs/incertidumbre_tasa_efectiva.png}
+\includegraphics[width=0.92\textwidth]{figs/incertidumbre_tasa_efectiva.png}
 \caption{Tasa de clave efectiva estimada con bandas de incertidumbre binomial del \(95\)\,\%.}
 \label{fig:incertidumbre}
 
@@ -3880,7 +3880,7 @@ efectiva. Ambos archivos se ejecutan con Python 3.14 y QuTiP 5.0.
     codificación, medición de síndromes, corrección y decodificación del código
     de repetición.},
     label={lst:qec}]
-    {../src/qec.py}
+    {src/qec.py}
 
 \newpage
 
@@ -3888,7 +3888,7 @@ efectiva. Ambos archivos se ejecutan con Python 3.14 y QuTiP 5.0.
     caption={Simulación integrada (\texttt{simulation.py}): protocolo BB84,
     canal depolarizante y cálculo de la tasa de clave efectiva.},
     label={lst:simulacion}]
-    {../src/simulation.py}
+    {src/simulation.py}
 
 % ------------------------------------------------------------
 % ANEXO B: ARTÍCULO ACADÉMICO

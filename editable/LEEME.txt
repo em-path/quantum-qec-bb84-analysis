@@ -1,0 +1,69 @@
+EDITABLES DEL PIA - INFORME FINAL, ARTICULO IEEE Y PRESENTACION
+================================================================
+
+Contenido de esta carpeta
+--------------------------
+reporte-final.tex        Informe final del PIA (113 paginas). Motor: XeLaTeX.
+articulo_ieee.tex        Articulo academico en formato IEEE (6 paginas). Motor: pdflatex.
+presentacion_final.tex   Presentacion de defensa en Beamer (19 diapositivas). Motor: pdflatex.
+figs/                    Figuras usadas por los tres documentos (rutas relativas a esta carpeta).
+src/                     Copia de qec.py y simulation.py incrustada como listados en el informe.
+compilar.ps1             Script de Windows PowerShell que compila todo en orden.
+
+Requisitos
+----------
+- TeX Live (probado con TeX Live 2026) o MiKTeX, con xelatex, pdflatex y los
+  paquetes usados por los documentos.
+- Fuente Arial instalada en el sistema: el informe utiliza fontspec con
+  arial.ttf.
+- El informe incrusta el PDF del articulo como Anexo B mediante \includepdf;
+  por eso el articulo debe compilarse ANTES que el informe.
+
+Como compilar (recomendado, Windows)
+------------------------------------
+Abrir PowerShell en esta carpeta (editable/) y ejecutar:
+
+    powershell -ExecutionPolicy Bypass -File .\compilar.ps1
+
+El script compila en este orden:
+    1) articulo_ieee.tex      -> articulo_ieee.pdf      (pdflatex, 2 pasadas)
+    2) reporte-final.tex      -> reporte-final.pdf      (xelatex, 2 pasadas)
+    3) presentacion_final.tex -> presentacion_final.pdf (pdflatex, 2 pasadas)
+
+y copia los tres PDF resultantes a ../pdf/.
+
+Importante: compilar siempre desde la carpeta editable/ (el script se ubica
+en ella automaticamente). Las figuras se resuelven con \graphicspath{{figs/}}
+y las rutas figs/... y src/... son relativas a esta carpeta; por eso no se
+rompen las imagenes.
+
+Compilacion manual (cualquier sistema con TeX Live)
+---------------------------------------------------
+Desde la carpeta editable/:
+
+    pdflatex articulo_ieee.tex
+    pdflatex articulo_ieee.tex
+
+    xelatex reporte-final.tex
+    xelatex reporte-final.tex
+
+    pdflatex presentacion_final.tex
+    pdflatex presentacion_final.tex
+
+Si quedan referencias o numeracion sin resolver, ejecutar una pasada adicional
+del mismo motor.
+
+En TeXstudio: abrir el .tex dentro de editable/, seleccionar el compilador por
+documento (XeLaTeX para reporte-final.tex; pdfLaTeX para articulo_ieee.tex y
+presentacion_final.tex) y compilar desde esa carpeta.
+
+Solucion de problemas frecuentes
+--------------------------------
+- "File `figs/...png' not found": se esta compilando desde otra carpeta o se
+  movio el .tex sin su carpeta figs/. Compilar desde editable/.
+- "The fontspec package requires either XeTeX or LuaTeX" o error con
+  arial.ttf: el informe debe compilarse con xelatex y requiere Arial instalada.
+- "File `articulo_ieee.pdf' not found" al compilar el informe: compilar primero
+  articulo_ieee.tex (o ejecutar compilar.ps1).
+- Si se modifica una figura: reemplazar el PNG correspondiente en
+  editable/figs/ (y en figs/ de la raiz si tambien la usan los scripts).
