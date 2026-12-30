@@ -1,0 +1,418 @@
+% ============================================================
+% PRESENTACIÓN SIMPLIFICADA — VERSIÓN CONCEPTUAL (12–20 min)
+% QEC y tasa de clave segura en BB84 bajo canales ruidosos
+% Sin deducciones matemáticas: solo conceptos, resultados y lectura.
+% ============================================================
+\documentclass[11pt,aspectratio=169]{beamer}
+
+\usetheme{Madrid}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[authoryear,round]{natbib}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+\graphicspath{{../figs/}}
+
+% ---------- Paleta institucional ----------
+\definecolor{azulUTM}{HTML}{003366}
+\definecolor{doradoUTM}{HTML}{C4973F}
+\definecolor{rojoAlerta}{HTML}{B03A2E}
+\definecolor{verdeOK}{HTML}{2E7D32}
+
+\setbeamercolor{structure}{fg=azulUTM}
+\setbeamercolor{palette primary}{bg=azulUTM,fg=white}
+\setbeamercolor{palette secondary}{bg=azulUTM!85,fg=white}
+\setbeamercolor{palette tertiary}{bg=azulUTM!70,fg=white}
+\setbeamercolor{block title}{bg=azulUTM,fg=white}
+\setbeamercolor{block body}{bg=azulUTM!5}
+\setbeamercolor{block title alerted}{bg=rojoAlerta,fg=white}
+\setbeamercolor{block body alerted}{bg=rojoAlerta!6}
+\setbeamercolor{block title example}{bg=verdeOK,fg=white}
+\setbeamercolor{block body example}{bg=verdeOK!7}
+\setbeamercolor{alerted text}{fg=rojoAlerta}
+\setbeamercolor{normal text}{fg=black!88}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamerfont{title}{size=\Large,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% ---------- Portada institucional ----------
+\setbeamertemplate{title page}{%
+    \begin{center}
+        \begin{tabular}{@{}c@{\hspace{0.35cm}}l@{}}
+            \includegraphics[width=2.4cm]{logo-utm.png} &
+            \begin{tabular}{@{}l@{}}
+                {\normalsize\bfseries Universidad Tecnológica Metropolitana}\\[2pt]
+                {\small Maestría en Ciberseguridad}
+            \end{tabular}
+        \end{tabular}\par
+        \vspace{0.35cm}
+        {\color{doradoUTM}\rule{0.72\textwidth}{1.2pt}}\par
+        \vspace{0.35cm}
+        \begin{beamercolorbox}[sep=8pt,center,rounded=true,shadow=true]{title}
+            {\usebeamerfont{title}\inserttitle}\par\vspace{3pt}
+            {\usebeamerfont{subtitle}\insertsubtitle}
+        \end{beamercolorbox}
+        \vspace{0.35cm}
+        {\large\insertauthor}\par
+        \vspace{0.25cm}
+        {\normalsize Asesor: Prof. Oscar Antonio Palma}\par
+        \vspace{0.30cm}
+        {\small Mérida, Yucatán · 2026}
+    \end{center}
+}
+
+% ---------- Metadatos ----------
+\title[QEC y tasa de clave en BB84]{Corrección de errores cuánticos y tasa de clave segura en el protocolo BB84 bajo canales ruidosos}
+\subtitle{Defensa del Proyecto de Investigación Aplicada}
+\author[E. Pat Ojeda]{Eliu Manuel Pat Ojeda\\[2pt]{\small Matrícula 26011494}}
+\institute[UTM]{Universidad Tecnológica Metropolitana\\Maestría en Ciberseguridad}
+\date{Mérida, Yucatán · 2026}
+
+\begin{document}
+
+% ============================================================
+% 1. PORTADA
+% ============================================================
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+% ============================================================
+% 2. EL PROBLEMA
+% ============================================================
+\begin{frame}{El problema: la amenaza cuántica ya empezó}
+    \begin{columns}[T]
+        \begin{column}{0.54\textwidth}
+            \begin{itemize}
+                \item RSA, Diffie-Hellman y la criptografía de curva elíptica sostienen la banca, la firma electrónica y la infraestructura crítica.
+                \item Su seguridad depende de problemas matemáticos que un computador cuántico podría resolver (Shor, 1997).
+                \item \textbf{Q-Day:} el momento en que esas garantías dejan de sostenerse.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \begin{alertblock}{Cosechar hoy, descifrar mañana}
+                \small
+                Un adversario puede interceptar y guardar tráfico cifrado hoy para descifrarlo cuando exista capacidad cuántica \citep{mosca2018}.
+                \\[4pt]
+                Los datos con vida útil larga \textbf{ya están expuestos}.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.25cm}
+    \begin{block}{Consecuencia para la ciberseguridad}
+        \small
+        La migración debe iniciarse antes de que la amenaza sea operativa (NIST IR 8547, \citealp{nist2026ir}).
+    \end{block}
+\end{frame}
+
+% ============================================================
+% 3. BB84
+% ============================================================
+\begin{frame}{La respuesta: distribución cuántica de claves}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{itemize}
+                \item La \textbf{QKD} deriva su seguridad de las leyes de la física, no de la dificultad de un problema matemático.
+                \item \textbf{BB84:} Alice envía cada bit usando una de dos bases incompatibles (Z o X).
+                \item La \textbf{no-clonación} impide copiar un estado cuántico desconocido.
+                \item Cualquier interceptación \textbf{perturba} el estado y deja errores detectables.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{exampleblock}{Idea central}
+                \small
+                Alice y Bob comparan una muestra de su clave. Si Eve midió, aparecen discrepancias: la física deja una huella verificable.
+            \end{exampleblock}
+            \vspace{0.2cm}
+            {\footnotesize El desacuerdo se mide con el \textbf{QBER}: fracción de bits que difieren entre Alice y Bob. Seguridad demostrada por \citet{shor2000}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% 4. RUIDO Y PREGUNTA
+% ============================================================
+\begin{frame}{El canal nunca es perfecto}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{itemize}
+                \item En fibra real el QBER suele situarse entre \textbf{1\,\% y 10\,\%}: atenuación, decoherencia y cuentas oscuras \citep{xu2020}.
+                \item Sin corrección, el QBER crece con el ruido del canal.
+                \item Cuando supera aproximadamente el \textbf{11\,\%}, la tasa de clave segura cae a cero. En el modelo, eso ocurre alrededor de $p\approx 0.165$.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{block}{Pregunta de investigación}
+                \small
+                ¿Cómo afecta la aplicación de códigos de corrección de errores cuánticos a la tasa de clave segura en BB84 bajo un canal ruidoso, considerando el costo en qubits?
+            \end{block}
+            \vspace{0.15cm}
+            {\footnotesize No se pregunta \emph{si} corregir, sino \textbf{cuánto} corregir en cada nivel de ruido.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% 5. CÓDIGO DE REPETICIÓN
+% ============================================================
+\begin{frame}{La idea: proteger con redundancia}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{itemize}
+                \item Un bit lógico se representa en $n$ qubits físicos: $n=3,5,7$.
+                \item \textbf{Código de repetición:} la información se guarda de forma redundante; si una minoría se altera, la mayoría recupera el valor.
+                \item El \textbf{síndrome} indica si hubo error y dónde, sin revelar el dato.
+                \item $n=3$ corrige 1 error; $n=5$, 2; $n=7$, 3.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Lo que cuesta}
+                \small
+                Cada bit lógico consume $n$ qubits físicos: más protección significa más hardware.
+            \end{block}
+            \vspace{0.2cm}
+            {\footnotesize No es clonar el qubit ---la física cuántica lo prohíbe---: es una codificación protegida de la información.}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \begin{block}{Simulación}
+        \small
+        Python 3.14 y QuTiP 5.0; 64 combinaciones de ruido y tamaño; 10\,000 qubits por corrida; validación con el caso sin QEC.
+    \end{block}
+\end{frame}
+
+% ============================================================
+% 6. EL COMPROMISO
+% ============================================================
+\begin{frame}{El compromiso: protección frente a costo}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{block}{Protección}
+                \small
+                Al crecer $n$, baja el QBER y queda más clave útil tras corregir y asegurar.
+            \end{block}
+            \begin{block}{Costo (\textit{overhead})}
+                \small
+                Cada bit lógico gasta $n$ qubits físicos: la tasa por qubit físico se reduce.
+            \end{block}
+            \vspace{0.05cm}
+            {\small La \textbf{tasa efectiva} es la clave útil que queda por cada qubit físico gastado. Los dos efectos empujan en direcciones opuestas.}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{exampleblock}{La analogía de los guardias}
+                \small
+                En un barrio tranquilo basta un guardia; en uno peligroso, uno solo deja el edificio expuesto. En QEC, los guardias son los qubits adicionales: se necesitan los suficientes, no los máximos.
+            \end{exampleblock}
+            \vspace{0.15cm}
+            {\footnotesize Por eso debe existir un $n$ óptimo para cada nivel de ruido.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% 7. RESULTADOS: QBER
+% ============================================================
+\begin{frame}{Resultados (1): la corrección reduce el error}
+    \begin{columns}[T]
+        \begin{column}{0.62\textwidth}
+            \includegraphics[width=\linewidth]{qber_vs_p.png}
+        \end{column}
+        \begin{column}{0.36\textwidth}
+            \small
+            \begin{itemize}
+                \item Sin QEC ($n=1$): el QBER sube y cruza el umbral de seguridad en $p\approx 0.16$.
+                \item Con $n=3$ y $p=0.06$: baja de 0.040 a 0.003 (más de diez veces).
+                \item En $p=0.30$: 0.202 sin QEC frente a 0.092 ($n=3$), 0.057 ($n=5$) y 0.035 ($n=7$).
+                \item La corrección no evita el daño del canal: evita que se convierta en error lógico.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vspace{-0.1cm}
+    {\scriptsize Tasa y QBER estimados bajo canal depolarizante, fuente de fotón único, detectores perfectos y clave infinita.}
+\end{frame}
+
+% ============================================================
+% 8. RESULTADOS: TASA EFECTIVA
+% ============================================================
+\begin{frame}{Resultados (2): el compromiso es real}
+    \begin{columns}[T]
+        \begin{column}{0.62\textwidth}
+            \includegraphics[width=\linewidth]{tasa_efectiva_vs_p.png}
+        \end{column}
+        \begin{column}{0.36\textwidth}
+            \small
+            \begin{itemize}
+                \item $n=1$ empieza en 1.0, cae y se anula en $p=0.18$.
+                \item $n=3$ se mantiene por encima de 0.17 hasta $p=0.18$.
+                \item Las curvas se \textbf{cruzan}: ningún tamaño domina en todos los regímenes.
+                \item Con ruido bajo manda el costo; con ruido alto, la protección.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vspace{-0.05cm}
+    {\footnotesize Tasa de clave efectiva estimada bajo los supuestos del simulador. El óptimo depende del par código--canal.}
+\end{frame}
+
+% ============================================================
+% 9. REGLA DE DECISIÓN
+% ============================================================
+\begin{frame}{El código óptimo cambia con el ruido}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+            \centering
+            \footnotesize
+            \begin{tabular}{@{}ccp{4.35cm}@{}}
+                \toprule
+                Rango de $p$ & $n$ óptimo & Lectura \\
+                \midrule
+                $0.00$--$0.10$ & 1 & El ruido es bajo; el costo no compensa. \\
+                $0.12$--$0.18$ & 3 & Sin QEC ya no hay tasa; $n=3$ la recupera. \\
+                $0.20$--$0.26$ & 5 & Hace falta más protección. \\
+                $0.28$--$0.30$ & 7 & El ruido es alto; se toleran más fallos. \\
+                \bottomrule
+            \end{tabular}
+            \\[6pt]
+            {\scriptsize La frontera asciende por escalones porque solo se evaluaron cuatro tamaños.}
+        \end{column}
+        \begin{column}{0.39\textwidth}
+            \small
+            \begin{itemize}
+                \item Hasta $p=0.10$ no conviene corregir.
+                \item Entre $0.12$ y $0.18$, el óptimo es $n=3$.
+                \item Entre $0.20$ y $0.26$, $n=5$.
+                \item Desde $0.28$, $n=7$.
+            \end{itemize}
+            \vspace{0.1cm}
+            \begin{alertblock}{Elegir mal cuesta}
+                \footnotesize
+                En $p=0.12$: $n=3$ da 0.239; $n=7$ da 0.138 usando más del doble de qubits. En $p=0.18$: sin QEC la tasa es nula; $n=3$ da 0.170.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% 10. MAPA DE CALOR (OPCIONAL)
+% ============================================================
+\begin{frame}{Mapa de calor: la respuesta en una imagen \textnormal{\footnotesize(usar si sobra tiempo)}}
+    \centering
+    \includegraphics[width=0.86\linewidth]{mapa_calor.png}
+
+    \vspace{0.02cm}
+    {\footnotesize Tasa efectiva estimada. La fila $n=1$ se apaga rápido con el ruido; las demás se mantienen estables. La celda más clara de cada columna marca el código óptimo: 1, 3, 5 y 7.}
+\end{frame}
+
+% ============================================================
+% 11. EXPERIMENTO DE CONTROL
+% ============================================================
+\begin{frame}{Experimento de control: ¿de dónde viene la mejora?}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering
+            \scriptsize
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                Escenario & QBER & Errores / 2000 \\
+                \midrule
+                A) QEC completo & 0.0315 & 63 \\
+                B) Solo redundancia y mayoría & 0.0315 & 63 \\
+                Diferencia A$-$B & 0.0000 & 0 \\
+                \midrule
+                Referencia sin redundancia & 0.1055 & 211 \\
+                \bottomrule
+            \end{tabular}
+            \\[4pt]
+            {\scriptsize $n=3$, $p=0.15$, $N=2000$ bits lógicos, misma semilla.}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \small
+            \begin{itemize}
+                \item A y B comparten los mismos datos y el mismo ruido; la única diferencia es el síndrome.
+                \item En las 2\,000 pruebas el síndrome fue trivial: la corrección no se activó.
+                \item Para $n=3$, corregir por síndrome y votar por mayoría son equivalentes.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \begin{alertblock}{Conclusión del control}
+        \small
+        La mejora proviene de la \textbf{redundancia estructurada}, no de un mecanismo separado de corrección por síndrome.
+    \end{alertblock}
+    \vspace{0.05cm}
+    {\scriptsize Limitación declarada: el síndrome se calcula con valores esperados (implementación actual). El siguiente paso es una medición proyectiva y un código que corrija errores de bit y de fase.}
+\end{frame}
+
+% ============================================================
+% 12. CONCLUSIONES, ALCANCE Y TRABAJO FUTURO
+% ============================================================
+\begin{frame}{Conclusiones, alcance y siguiente paso}
+    \begin{block}{1. No existe un tamaño de código universal}
+        \small
+        El óptimo depende del ruido: $n=1$ hasta $p=0.10$; $n=3$ entre $0.12$ y $0.18$; $n=5$ entre $0.20$ y $0.26$; $n=7$ desde $0.28$.
+    \end{block}
+    \begin{block}{2. El compromiso es cuantificable}
+        \small
+        Elegir el tamaño óptimo permite obtener más clave con menos hardware y evita prometer una capacidad que el enlace no puede sostener.
+    \end{block}
+    \begin{block}{3. Una precisión metodológica}
+        \small
+        En el código de repetición, la mejora proviene de la redundancia y el voto mayoritario; el síndrome por valor esperado no se activó en el control. Atribuir toda la mejora automáticamente a la QEC sería injustificado.
+    \end{block}
+    \vspace{0.05cm}
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            {\scriptsize \textbf{Alcance:} canal depolarizante, fuente de fotón único, detectores perfectos y clave infinita; no incluye atenuación de fibra.}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            {\scriptsize \textbf{Siguiente paso:} código de Steane (7 qubits) para corregir errores de bit y de fase; síndrome proyectivo, clave finita y fibra real.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% 13. CIERRE
+% ============================================================
+\begin{frame}[plain]
+    \centering
+    \vspace{1.1cm}
+    {\Huge\bfseries\color{azulUTM} ¿Preguntas?}\\[0.8cm]
+    {\large Gracias por su atención.}\\[1.0cm]
+    \begin{block}{Repositorio de evidencias}
+        \centering
+        \url{https://github.com/em-path/quantum-qec-bb84-analysis}
+    \end{block}
+    \vfill
+    {\small Eliu Manuel Pat Ojeda · Maestría en Ciberseguridad · UTM}
+\end{frame}
+
+% ============================================================
+% REFERENCIAS (no se leen en la exposición)
+% ============================================================
+\begin{frame}{Referencias}
+    \scriptsize
+    \setlength{\itemsep}{0pt}
+    \setlength{\parskip}{0pt}
+    \begin{thebibliography}{99}
+        \bibitem[Bennett y Brassard(1984)]{bennett1984} Bennett, C. H., \& Brassard, G. (1984). Quantum cryptography: Public key distribution and coin tossing. \textit{Proc. IEEE Int. Conf. Computers, Systems and Signal Processing}, 175--179.
+        \bibitem[Johansson et al.(2012)]{qutip2012} Johansson, J. R., Nation, P. D., \& Nori, F. (2012). QuTiP: An open-source Python framework. \textit{Computer Physics Communications}, 183(8), 1760--1772.
+        \bibitem[Mosca(2018)]{mosca2018} Mosca, M. (2018). Cybersecurity in an era with quantum computers: Will we be ready? \textit{IEEE Security \& Privacy}, 16(5), 38--41.
+        \bibitem[Nielsen y Chuang(2010)]{nielsen2010} Nielsen, M. A., \& Chuang, I. L. (2010). \textit{Quantum computation and quantum information}. Cambridge University Press.
+        \bibitem[Regenscheid(2026)]{nist2026ir} Regenscheid, A. (2026). \textit{Transition to post-quantum cryptography standards} (NIST IR 8547). NIST.
+        \bibitem[Shor(1997)]{shor1997} Shor, P. W. (1997). Polynomial-time algorithms for prime factorization and discrete logarithms. \textit{SIAM Journal on Computing}, 26(5), 1484--1509.
+        \bibitem[Shor y Preskill(2000)]{shor2000} Shor, P. W., \& Preskill, J. (2000). Simple proof of security of the BB84 protocol. \textit{Physical Review Letters}, 85(2), 441--444.
+        \bibitem[Steane(1996)]{steane1996} Steane, A. M. (1996). Error correcting codes in quantum theory. \textit{Physical Review Letters}, 77(5), 793--797.
+        \bibitem[Xu et al.(2020)]{xu2020} Xu, F., Ma, X., Zhang, Q., Lo, H.-K., \& Pan, J.-W. (2020). Secure quantum key distribution with realistic devices. \textit{Reviews of Modern Physics}, 92(2), 025002.
+    \end{thebibliography}
+\end{frame}
+
+\end{document}

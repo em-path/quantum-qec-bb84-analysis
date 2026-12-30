@@ -19,6 +19,7 @@ The project compares repetition codes of different sizes (`n = 1, 3, 5, 7`, wher
 | `figs/` | Generated figures (PNG, 300 DPI). |
 | `control_experiment/` | Control-experiment scripts and README. |
 | `report/` | LaTeX sources and PDFs of the final report and IEEE article. |
+| `documento-final/` | Presentation and defense materials (study guide, speaker scripts, simplified deck). |
 | `CONTROL_EXPERIMENT.md` | Full control-experiment report. |
 | `ADVISOR_REVISION_CONTEXT.md` | Advisor feedback, findings, and revision record. |
 | `CHANGELOG.md` | Release history (English). |
@@ -79,9 +80,25 @@ zero syndrome-triggered corrections. See
 ## Report and article
 
 `report/` contains the Spanish final report (`reporte-final.tex` and its
-compiled PDF) and the IEEE-format article (`articulo_ieee.tex` and its compiled
-PDF). The report includes the control experiment in Section 3.3.4 and the
-corresponding appendix.
+compiled PDF, 113 pages, built with XeLaTeX) and the IEEE-format article
+(`articulo_ieee.tex` and its compiled PDF, 6 pages). The report includes the
+control experiment in Section 3.3.4 and the corresponding appendix.
+
+## Defense materials
+
+`documento-final/` contains the 19-slide Beamer presentation
+(`presentacion_final.tex/.pdf`) and the supporting defense materials:
+
+| File | Contents |
+|---|---|
+| `guia_defensa.tex/.pdf` | Study guide (64 pages). |
+| `guion_exposicion.tex/.pdf` | Speaker script for `presentacion_final` (10 pages). |
+| `presentacion_simplificada.tex/.pdf` | Conceptual 14-slide deck without mathematical derivations. |
+| `guion_simplificado.tex/.pdf` | Speaker script for `presentacion_simplificada` (11 pages). |
+| `guion_simplificado_sinodal.tex/.pdf` | Conceptual speaker script for `presentacion_final` (13 pages). |
+
+All defense LaTeX sources compile from `documento-final/` with `pdflatex`
+(two passes) because their graphics path points to `../figs/`.
 
 ## Requirements
 

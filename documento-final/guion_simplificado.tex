@@ -1,0 +1,330 @@
+% ============================================================
+% GUION SIMPLIFICADO DE EXPOSICIÓN — VERSIÓN CONCEPTUAL
+% Acompaña a presentacion_simplificada.tex
+% Sin detalles matemáticos. Texto exacto por diapositiva.
+% Compilar con pdflatex (dos pasadas).
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[left=2.6cm,right=2.4cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.12}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{azulUTM}{HTML}{003366}
+\definecolor{doradoUTM}{HTML}{C4973F}
+\definecolor{grisTexto}{HTML}{555555}
+\definecolor{verdeOK}{HTML}{2E7D32}
+\definecolor{rojoAlerta}{HTML}{B03A2E}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=azulUTM,
+  urlcolor=azulUTM,
+  pdftitle={Guion simplificado de exposición: QEC y tasa de clave en BB84},
+  pdfauthor={Eliu Manuel Pat Ojeda}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Guion simplificado de exposición}
+\fancyhead[R]{\small\itshape PIA QEC en BB84}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\newtcolorbox{guionbox}[1]{
+  enhanced, breakable,
+  colback=doradoUTM!4, colframe=doradoUTM,
+  coltitle=white, fonttitle=\small\bfseries,
+  title={#1},
+  boxrule=0.6pt, arc=2mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,
+  before skip=10pt, after skip=10pt
+}
+
+\newtcolorbox{clavebox}[1]{
+  enhanced, breakable,
+  colback=azulUTM!4, colframe=azulUTM,
+  coltitle=white, fonttitle=\small\bfseries,
+  title={#1},
+  boxrule=0.6pt, arc=2mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,
+  before skip=8pt, after skip=8pt
+}
+
+\newcommand{\stage}[1]{\par\smallskip\noindent{\color{grisTexto}\itshape [#1]}\par\smallskip}
+\newcommand{\decir}{\par\noindent\textbf{Digo:}\ }
+\newcommand{\opcional}{\textcolor{rojoAlerta}{\textbf{[OPCIONAL]}}}
+
+\begin{document}
+
+% ============================================================
+% PORTADA
+% ============================================================
+\begin{titlepage}
+  \centering
+  \vspace*{1.0cm}
+  {\Large\bfseries Universidad Tecnológica Metropolitana\par}
+  {\large Maestría en Ciberseguridad\par}
+  \vspace{1.4cm}
+  {\color{doradoUTM}\rule{0.78\textwidth}{1.4pt}}\par
+  \vspace{0.6cm}
+  {\Huge\bfseries Guion simplificado de exposición\par}
+  \vspace{0.35cm}
+  {\LARGE\bfseries Corrección de errores cuánticos y tasa de clave segura en BB84\par}
+  \vspace{0.6cm}
+  {\large Sin detalles matemáticos\\ para una exposición de 12 a 20 minutos\par}
+  {\color{doradoUTM}\rule{0.78\textwidth}{1.4pt}}\par
+  \vspace{1.4cm}
+  {\large\bfseries Eliu Manuel Pat Ojeda\par}
+  {\normalsize Matrícula 26011494\par}
+  \vspace{0.35cm}
+  {\normalsize Asesor: Prof. Oscar Antonio Palma\par}
+  \vfill
+  {\small Mérida, Yucatán · Diciembre de 2026\par}
+  \vspace{0.3cm}
+  {\footnotesize Acompaña a \texttt{presentacion\_simplificada.pdf}. Las indicaciones entre corchetes son de escena y no se leen.\par}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% ============================================================
+\section*{Cómo usar este guion}
+\addcontentsline{toc}{section}{Cómo usar este guion}
+
+Este guion elimina las deducciones matemáticas (matrices de densidad, esfera de Bloch, operadores de Kraus, estabilizadores y fórmula de la tasa) y conserva solo lo que el jurado necesita para entender \textbf{el problema, la idea, los resultados y la lectura honesta}. Cada diapositiva tiene un párrafo corto pensado para decirse en voz alta; las indicaciones en gris entre corchetes no se leen.
+
+\begin{clavebox}{La historia en seis frases (si solo se recuerda esto, alcanza)}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+  \item La criptografía actual está en riesgo frente a un computador cuántico; además, el tráfico interceptado hoy puede descifrarse mañana.
+  \item BB84 genera una clave cuya seguridad depende de la física: si un adversario mide, perturba el estado y deja errores medibles (QBER).
+  \item El canal real nunca es perfecto; sin corregir, el QBER supera el 11\,\% y la tasa de clave segura cae a cero.
+  \item La corrección de errores usa redundancia: un bit lógico se reparte en $n$ qubits físicos (3, 5 o 7) y la mayoría recupera el valor si unos pocos fallan.
+  \item Proteger tiene un costo: cada bit lógico gasta $n$ qubits físicos. Por eso el tamaño óptimo depende del ruido: 1 hasta $p=0.10$, 3 entre 0.12 y 0.18, 5 entre 0.20 y 0.26 y 7 desde 0.28.
+  \item La mejora observada viene de la redundancia estructurada y del voto mayoritario; el síndrome implementado con valores esperados no llegó a activarse. Es una limitación declarada, no un resultado oculto.
+\end{enumerate}
+\end{clavebox}
+
+\section*{Control de tiempo}
+\addcontentsline{toc}{section}{Control de tiempo}
+
+La suma de los párrafos ronda las 1\,650 palabras. A un ritmo pausado (120--125 palabras por minuto), la lectura continua dura 13--14 minutos; con pausas y cambios de diapositiva queda en \textbf{14--16 minutos}. La diapositiva 10 es opcional y suma unos 45 segundos. Si se necesita llegar a 20 minutos, usar la ruta ampliada.
+
+\begin{center}
+\small
+\begin{tabular}{@{}clc@{}}
+\toprule
+Diapositiva & Tema & Tiempo acumulado \\
+\midrule
+1 & Portada & 0:30 \\
+2 & El problema: Q-Day & 1:40 \\
+3 & La respuesta: BB84 & 2:55 \\
+4 & El canal, el umbral y la pregunta & 4:00 \\
+5 & La idea: código de repetición & 5:15 \\
+6 & El compromiso: protección frente a costo & 6:35 \\
+7 & Resultados: baja el QBER & 7:45 \\
+8 & Resultados: tasa efectiva y cruce & 8:55 \\
+9 & Regla de decisión: código óptimo & 10:05 \\
+10 & Mapa de calor \opcional & (10:50) \\
+11 & Experimento de control & 11:45 \\
+12 & Conclusiones, alcance y siguiente paso & 13:20 \\
+13 & Cierre & 13:50 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{clavebox}{Tres rutas según el tiempo disponible}
+\textbf{12 minutos.} Omitir la diapositiva 10 y la frase final de trabajo futuro de la 12; en las diapositivas 2, 3 y 6 leer solo las dos primeras viñetas; en la 9 saltar la caja ``Elegir mal cuesta''. No recortar la diapositiva 11: allí se sostiene la interpretación honesta del resultado.
+
+\smallskip
+\textbf{15 minutos (recomendada).} Recorrido completo sin la diapositiva 10, con las pausas naturales y el énfasis indicado.
+
+\smallskip
+\textbf{19--20 minutos.} Incluir la diapositiva 10, detenerse en la metodología de la 5 (10\,000 qubits por corrida, 64 combinaciones y validación del caso sin QEC), explicar con calma el ejemplo de la 9 y ampliar el experimento de control de la 11 (mismos datos, misma semilla, mismas decisiones; 0 correcciones activadas en 2\,000 pruebas).
+\end{clavebox}
+
+\clearpage
+
+% ============================================================
+\section*{Diapositiva 1 --- Portada}
+\addcontentsline{toc}{section}{Diapositiva 1 --- Portada}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Mostrar la portada. Contacto visual con el jurado. No leer el título.}
+\decir ``Buenos días. Mi nombre es Eliu Pat Ojeda y voy a presentar el trabajo sobre corrección de errores cuánticos y tasa de clave segura en el protocolo BB84 bajo canales ruidosos. La idea central se resume en una pregunta de ingeniería: cuando el canal tiene ruido, ¿cuántos qubits adicionales conviene gastar para proteger la clave? No voy a entrar en el detalle matemático de las deducciones; voy a concentrarme en el problema, en la idea de la solución y en lo que muestran los resultados.''
+\stage{Pausa breve. Pasar a la diapositiva 2.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 2 --- El problema: Q-Day}
+\addcontentsline{toc}{section}{Diapositiva 2 --- El problema}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar la lista de tecnologías y luego la caja roja.}
+\decir ``El punto de partida es el riesgo que enfrenta la criptografía actual. RSA, Diffie-Hellman y la criptografía de curva elíptica sostienen la banca, la firma electrónica y buena parte de la infraestructura crítica. Su seguridad se apoya en problemas matemáticos que un computador cuántico suficientemente grande podría resolver en tiempo práctico, como demostró Shor. Ese escenario se conoce como Q-Day. No sabemos cuándo llegará, y por eso NIST recomienda iniciar la migración antes de que la amenaza sea operativa. Además, hay un riesgo que ya está ocurriendo: cosechar hoy y descifrar mañana. Un adversario puede interceptar y almacenar tráfico cifrado ahora, esperando tener capacidad cuántica después. Para datos con vida útil de veinte o treinta años, como un expediente clínico, el riesgo ya es actual.''
+\stage{Pausa. Pasar a la diapositiva 3.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 3 --- La respuesta: BB84}
+\addcontentsline{toc}{section}{Diapositiva 3 --- BB84}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar las viñetas; al final, la caja verde. No escribir bases ni estados.}
+\decir ``Una de las respuestas es la distribución cuántica de claves, y el protocolo que estudia este trabajo es BB84. La idea es que Alice envía a Bob cada bit usando una de dos bases incompatibles: una base recta, digamos Z, o una base diagonal, X. Es como preguntar por dos propiedades que no se pueden observar a la vez. La seguridad no viene de la dificultad de un problema matemático, sino de dos leyes de la física: el teorema de no-clonación impide copiar un estado cuántico desconocido, y cualquier medición de un adversario perturba el estado. Por eso, si Eve intenta espiar, deja una huella: cuando Alice y Bob comparan una muestra de sus bits, aparecen discrepancias. Esa fracción de bits que difieren es el QBER. En condiciones ideales no habría errores; pero el canal real nunca es perfecto.''
+\stage{Pausa. Pasar a la diapositiva 4.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 4 --- El canal, el umbral y la pregunta}
+\addcontentsline{toc}{section}{Diapositiva 4 --- El canal y la pregunta}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar el rango 1--10\,\%, luego el umbral del 11\,\% y al final la pregunta.}
+\decir ``En un enlace real el QBER nunca es cero. En fibra óptica suele situarse entre uno y diez por ciento por atenuación, decoherencia y cuentas oscuras. Si no se corrige, el error crece con el ruido del canal, y cuando supera aproximadamente el once por ciento, la tasa de clave segura cae a cero. En el modelo que usamos, eso ocurre alrededor de p igual a 0.165. Entonces aparece la pregunta de investigación: cómo afecta la corrección de errores cuánticos a la tasa de clave segura en BB84 bajo un canal ruidoso, considerando el costo en qubits. No se pregunta si conviene corregir, porque en ruido alto sin corrección no hay clave; se pregunta cuánto corregir en cada nivel de ruido.''
+\stage{Pausa. Pasar a la diapositiva 5.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 5 --- La idea: código de repetición}
+\addcontentsline{toc}{section}{Diapositiva 5 --- Código de repetición}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar los tamaños 3, 5 y 7; luego la caja de costo y, si se quiere, la nota de simulación.}
+\decir ``La idea de protección es el código de repetición. En lugar de representar un bit lógico en un solo qubit físico, se representa en varios: tres, cinco o siete qubits. La información se guarda de forma redundante, de modo que si una minoría de los qubits se altera, la mayoría conserva el valor correcto. Conviene aclarar que esto no es clonar el qubit, porque la física cuántica lo prohíbe; es una codificación protegida de la información. El código de tres qubits corrige un error; el de cinco corrige dos; el de siete corrige tres. Además, el síndrome permite saber si hubo un error y en qué qubit ocurrió, sin revelar el dato almacenado, algo parecido al código de avería de un electrodoméstico. La contrapartida es inmediata: cada bit lógico consume n qubits físicos.''
+\stage{Pausa. Pasar a la diapositiva 6.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 6 --- El compromiso}
+\addcontentsline{toc}{section}{Diapositiva 6 --- El compromiso}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar la caja de protección y luego la de costo. Después, la caja de los guardias.}
+\decir ``Y aquí está el compromiso central del trabajo. Por un lado, la protección: al aumentar n, el QBER baja y queda más clave útil después de corregir y asegurar la transmisión. Por otro lado, el costo u overhead: cada bit lógico gasta n qubits físicos, así que la tasa de clave por qubit físico se reduce. La tasa efectiva es precisamente eso: la clave útil que queda por cada qubit físico gastado. Los dos efectos empujan en direcciones opuestas. Es como la analogía de los guardias: en un barrio tranquilo basta uno; en uno peligroso, uno solo deja el edificio expuesto, pero poner demasiados también cuesta. En QEC, los guardias son los qubits adicionales: hacen falta los suficientes, no los máximos. Por eso debe existir un tamaño óptimo para cada nivel de ruido. El modelo se implementó en Python con QuTiP y se barrieron sesenta y cuatro combinaciones de ruido y tamaño de código.''
+\stage{Pausa. Pasar a la diapositiva 7.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 7 --- Resultados: baja el QBER}
+\addcontentsline{toc}{section}{Diapositiva 7 --- Resultados: QBER}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar la línea roja, las curvas de colores y la línea punteada del umbral. No leer la fórmula.}
+\decir ``Primer resultado: la corrección reduce el QBER. El eje horizontal es la probabilidad de error del canal, p; el vertical es el QBER. La línea roja es la operación sin corrección, con n igual a uno: el error sube de forma sostenida y cruza el umbral de seguridad alrededor de p igual a 0.16. Las otras curvas son los códigos de tres, cinco y siete qubits, y todas quedan por debajo. Por ejemplo, con p igual a 0.06, el QBER baja de 0.040 a 0.003 con el código de tres, más de diez veces. Y en p igual a 0.30, sin corrección es 0.20; con tres baja a 0.09, con cinco a 0.057 y con siete a 0.035. La lectura importante es esta: la corrección no evita que el canal dañe los qubits; evita que ese daño se convierta en un error lógico.''
+\stage{Pausa. Pasar a la diapositiva 8.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 8 --- Resultados: tasa efectiva}
+\addcontentsline{toc}{section}{Diapositiva 8 --- Resultados: tasa efectiva}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar la curva roja y luego los cruces entre las curvas. Bajar un poco la velocidad.}
+\decir ``Segundo resultado: cuando miramos la tasa efectiva, aparece el compromiso. La curva roja, sin corrección, empieza en uno porque no gasta redundancia, pero cae rápidamente y se anula en p igual a 0.18. El código de tres se mantiene por encima de 0.17 hasta p igual a 0.18. El de cinco y el de siete empiezan más bajos porque reparten la tasa entre más qubits, pero resisten mejor el ruido. Por eso las curvas se cruzan: ningún tamaño de código domina en todos los regímenes. Con poco ruido, el costo de usar muchos qubits hace que no convenga corregir. Con mucho ruido, el código pequeño ya no produce clave y el grande sí. El óptimo no es una propiedad aislada del código: depende del par código-canal.''
+\stage{Pausa. Pasar a la diapositiva 9.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 9 --- Regla de decisión}
+\addcontentsline{toc}{section}{Diapositiva 9 --- Código óptimo}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Recorrer la tabla de arriba hacia abajo; luego señalar la caja roja de elegir mal.}
+\decir ``La tabla traduce esas curvas en una regla de decisión. Hasta p igual a 0.10, el óptimo es no corregir: el ruido es bajo y el costo no compensa. Entre 0.12 y 0.18, el óptimo es n igual a 3; en ese rango, sin corrección la tasa ya es nula o muy baja. Entre 0.20 y 0.26 conviene n igual a 5. Y desde 0.28, n igual a 7. Elegir mal cuesta: en p igual a 0.12, usar siete qubits da una tasa de 0.138, frente a 0.239 con tres qubits, usando más del doble de hardware. Y en p igual a 0.18, operar sin corrección no da clave, mientras que n igual a 3 da 0.170. Los escalones existen porque solo se evaluaron cuatro tamaños: en un sistema real la frontera sería más fina.''
+\stage{Pausa. Pasar a la diapositiva 10 si se decidió usarla; si no, saltar a la 11.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 10 --- Mapa de calor \opcional}
+\addcontentsline{toc}{section}{Diapositiva 10 --- Mapa de calor (opcional)}
+\begin{guionbox}{Guion de la diapositiva (45 segundos)}
+\stage{Usar solo si sobra tiempo o si el jurado pregunta por la figura.}
+\decir ``Este mapa de calor muestra lo mismo en una imagen. Cada columna es un nivel de ruido y cada fila un tamaño de código; el color es la tasa efectiva, más claro cuando hay más clave. La primera fila se apaga rápidamente con el ruido, mientras las demás se mantienen más estables. La celda más clara de cada columna marca el código óptimo y dibuja una diagonal: uno, tres, cinco, siete.''
+\stage{Pausa breve. Pasar a la diapositiva 11.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 11 --- Experimento de control}
+\addcontentsline{toc}{section}{Diapositiva 11 --- Experimento de control}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar A, B y la referencia en la tabla. Es la diapositiva más importante: bajar la velocidad y no leer la nota final de limitación.}
+\decir ``Queda una pregunta incómoda: ¿de dónde viene realmente la mejora? La cadena de corrección combina dos cosas: la redundancia de varios qubits y la corrección usando el síndrome. Para separarlas hice un experimento de control con n igual a 3 y p igual a 0.15. Comparé dos escenarios con los mismos bits, el mismo ruido y las mismas decisiones aleatorias: A, con el procedimiento completo de síndrome y corrección, y B, solo con la redundancia y el voto mayoritario. El resultado fue idéntico: 0.0315 de QBER y sesenta y tres errores en dos mil bits, frente a doscientos once errores sin redundancia. Es más: en las dos mil pruebas el síndrome fue trivial y la corrección no se activó. Esto se debe a que en la implementación actual el síndrome se calcula con valores esperados, no con una medición proyectiva; es una limitación que declaro. Pero la conclusión física es sólida: para n igual a 3, síndrome y voto mayoritario son equivalentes, y la mejora proviene de la redundancia estructurada. Un código como el de Steane, que también proteja errores de fase, permitiría medir una ventaja genuina de la corrección cuántica.''
+\stage{Pausa. Pasar a la diapositiva 12.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 12 --- Conclusiones, alcance y siguiente paso}
+\addcontentsline{toc}{section}{Diapositiva 12 --- Conclusiones}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar cada uno de los tres bloques; al final, las dos notas pequeñas de alcance y siguiente paso.}
+\decir ``Tres conclusiones. Primera: no existe un tamaño de código universal; el óptimo depende del ruido: uno hasta 0.10, tres entre 0.12 y 0.18, cinco entre 0.20 y 0.26 y siete desde 0.28. Segunda: el compromiso es cuantificable; elegir el tamaño óptimo permite obtener más clave con menos hardware y evita prometer una capacidad que el enlace no puede sostener. Tercera: una precisión metodológica; en el código de repetición, la mejora observada proviene de la redundancia y del voto mayoritario, y en la implementación actual el síndrome por valor esperado no llega a activarse. Es importante declararlo en lugar de atribuir toda la mejora automáticamente a la corrección por síndrome. El alcance: la tasa es una estimación bajo canal depolarizante, fuente de fotón único, detectores perfectos y clave infinita; el modelo no incluye atenuación de fibra. Como trabajo futuro, el siguiente paso es un código de Steane de siete qubits, que corrija errores de bit y de fase, además de medición proyectiva del síndrome y validación en fibra real.''
+\stage{Pausa. Pasar a la diapositiva 13.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 13 --- Cierre}
+\addcontentsline{toc}{section}{Diapositiva 13 --- Cierre}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Contacto visual. No mirar la pantalla. Sonreír.}
+\decir ``En resumen: el ruido obliga a proteger la clave; proteger cuesta qubits; y el tamaño óptimo del código depende del nivel de ruido. La mejora observada se explica por la redundancia estructurada. Muchas gracias; quedo atento a sus preguntas.''
+\stage{Pausa. Esperar la primera pregunta. La diapositiva de referencias no se lee.}
+\end{guionbox}
+
+\clearpage
+% ============================================================
+\section*{Preguntas probables y respuestas cortas}
+\addcontentsline{toc}{section}{Preguntas probables y respuestas cortas}
+
+\begin{guionbox}{Si le preguntan: ¿por qué no basta con poner más redundancia?}
+Porque cada bit lógico gasta $n$ qubits físicos. Al crecer $n$ la protección mejora, pero la tasa por qubit físico se divide entre $n$; con poco ruido el costo pesa más que el beneficio. Por eso el óptimo cambia con el ruido.
+\end{guionbox}
+
+\begin{guionbox}{Si le preguntan: ¿la mejora es realmente de la corrección cuántica?}
+En el código de repetición de tres qubits, el síndrome y el voto mayoritario son equivalentes. El experimento de control dio exactamente el mismo resultado con y sin corrección activa (0.0315 en ambos casos), y en la implementación actual el síndrome por valor esperado no se activó. La mejora proviene de la redundancia estructurada; para una ventaja genuina de la QEC hace falta un código que corrija errores de bit y de fase, como el de Steane.
+\end{guionbox}
+
+\begin{guionbox}{Si le preguntan: ¿por qué el QBER no es igual a la probabilidad de error del canal?}
+Porque el canal depolarizante reparte el error en tres tipos: uno de bit, uno de fase y uno de ambos. En una base fija, dos de cada tres errores cambian el bit y el tercero no. En la otra base ocurre lo simétrico; por eso la fracción de bits que falla es aproximadamente dos tercios de $p$.
+\end{guionbox}
+
+\begin{guionbox}{Si le preguntan: ¿por qué usar códigos grandes si bajan la tasa?}
+Porque en ruido alto son los únicos que evitan que la tasa caiga a cero. En ruido bajo no conviene usarlos; en ruido alto, sí. El tamaño óptimo es una propiedad del par código-canal, no del código aislado.
+\end{guionbox}
+
+\begin{guionbox}{Si le preguntan: ¿la tasa estimada es realista?}
+Es una estimación bajo cuatro supuestos explícitos: canal depolarizante, fuente de fotón único, detectores perfectos y régimen de clave infinita. No incluye atenuación de fibra ni análisis de clave finita. Sirve para comparar tamaños de código y tendencias, no para prometer una distancia real de enlace.
+\end{guionbox}
+
+\begin{guionbox}{Si le preguntan: ¿por qué solo $n=3,5,7$?}
+Porque son tamaños pequeños que permiten simular con QuTiP y comparar la tendencia con costo computacional razonable. Con más tamaños la frontera sería más fina, pero la conclusión de fondo se mantiene: el óptimo depende del ruido.
+\end{guionbox}
+
+% ============================================================
+\section*{Chuleta de último minuto}
+\addcontentsline{toc}{section}{Chuleta de último minuto}
+
+\begin{clavebox}{Cifras que sí conviene recordar}
+\begin{itemize}[leftmargin=*]
+  \item QBER en fibra real: \textbf{1\,\%--10\,\%}. Umbral de seguridad: \textbf{11\,\%} ($p\approx 0.165$ en el modelo).
+  \item Tamaños evaluados: \textbf{$n=1,3,5,7$}; 64 combinaciones de $p$ y $n$; 10\,000 qubits por corrida.
+  \item $n$ óptimo: \textbf{1} hasta $p=0.10$; \textbf{3} de 0.12 a 0.18; \textbf{5} de 0.20 a 0.26; \textbf{7} desde 0.28.
+  \item Ejemplos: en $p=0.12$, $n=3$ da 0.239 y $n=7$ da 0.138; en $p=0.18$, sin QEC da 0 y $n=3$ da 0.170.
+  \item Control ($n=3$, $p=0.15$, 2\,000 bits): \textbf{0.0315} con y sin corrección activa (63 errores), frente a \textbf{0.1055} sin redundancia (211 errores).
+\end{itemize}
+\end{clavebox}
+
+\begin{clavebox}{Recordatorios de escena}
+\begin{itemize}[leftmargin=*]
+  \item No leer las diapositivas: usarlas como apoyo. Mirar al jurado en las pausas.
+  \item La diapositiva 11 es la más importante: no recorrerla con prisa y declarar la limitación con naturalidad.
+  \item Si una pregunta es muy técnica, responder en dos capas: primero la idea conceptual y después, si hace falta, el detalle.
+  \item Cerrar con las tres ideas: el ruido obliga a proteger; proteger cuesta qubits; el óptimo depende del ruido.
+\end{itemize}
+\end{clavebox}
+
+\end{document}

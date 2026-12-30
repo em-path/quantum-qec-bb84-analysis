@@ -10,6 +10,37 @@ messages and this changelog are written in English.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-15
+
+### Added
+
+- Defense materials under `documento-final/`: `guia_defensa.tex/.pdf`
+  (64-page study guide), `guion_exposicion.tex/.pdf` (10-page speaker script
+  for `presentacion_final`), `presentacion_simplificada.tex/.pdf` (14-slide
+  conceptual deck), `guion_simplificado.tex/.pdf` (11-page speaker script for
+  the simplified deck), and `guion_simplificado_sinodal.tex/.pdf` (13-page
+  conceptual script for `presentacion_final`).
+- Analysis and article figure scripts `scripts/generar_figuras_analisis.py` and
+  `scripts/generar_figuras_articulo.py`, which produce
+  `figs/validacion_modelo_analitico.png`,
+  `figs/incertidumbre_tasa_efectiva.png`, `figs/articulo_qber.png`,
+  `figs/articulo_tasa.png`, and `figs/articulo_mapa.png`.
+- Root compatibility shim `prueba_control_gemela.py`.
+
+### Changed
+
+- Report expanded from 56 to 113 pages: strengthened theoretical framework
+  (Kraus operators, Bloch sphere, no-cloning, syndrome table), expanded
+  methodological chapter with pipeline detail and reproducibility commands,
+  new sections on analytical validation, uncertainty and decision thresholds,
+  unit tests and traceability, and threats to validity; figures and tables
+  enlarged and the heatmap placed on a full portrait page.
+- IEEE article revised per reviewer recommendations and accompanied by its own
+  figure-generation script.
+- AI-use declaration updated.
+- `README.md` documents the defense materials and the updated repository
+  layout.
+
 ## [1.3.2] - 2026-12-04
 
 ### Changed
@@ -131,7 +162,8 @@ messages and this changelog are written in English.
   the repository layout. The referenced files are byte-identical to the originals
   in `reproduction_package/src/`.
 
-[Unreleased]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/em-path/quantum-qec-bb84-analysis/compare/v1.2.1...v1.3.0

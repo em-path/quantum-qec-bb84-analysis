@@ -1,0 +1,342 @@
+% ============================================================
+% GUION LITERAL DE EXPOSICIÓN — PIA QEC EN BB84
+% Texto exacto por diapositiva. Las indicaciones [entre corchetes]
+% son de escena y NO se leen.
+% Compilar con pdflatex (dos pasadas).
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[left=2.6cm,right=2.4cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.12}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{azulUTM}{HTML}{003366}
+\definecolor{doradoUTM}{HTML}{C4973F}
+\definecolor{grisTexto}{HTML}{555555}
+\definecolor{verdeOK}{HTML}{2E7D32}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=azulUTM,
+  urlcolor=azulUTM,
+  pdftitle={Guion literal de exposición: QEC y tasa de clave en BB84},
+  pdfauthor={Eliu Manuel Pat Ojeda}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Guion de exposición}
+\fancyhead[R]{\small\itshape PIA QEC en BB84}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\newtcolorbox{guionbox}[1]{
+  enhanced, breakable,
+  colback=doradoUTM!4, colframe=doradoUTM,
+  coltitle=white, fonttitle=\small\bfseries,
+  title={#1},
+  boxrule=0.6pt, arc=2mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,
+  before skip=10pt, after skip=10pt
+}
+
+\newcommand{\stage}[1]{\par\smallskip\noindent{\color{grisTexto}\itshape [#1]}\par\smallskip}
+\newcommand{\decir}{\par\noindent\textbf{Digo:}\ }
+
+\begin{document}
+
+% ============================================================
+% PORTADA
+% ============================================================
+\begin{titlepage}
+  \centering
+  \vspace*{1.2cm}
+  {\Large\bfseries Universidad Tecnológica Metropolitana\par}
+  {\large Maestría en Ciberseguridad\par}
+  \vspace{1.5cm}
+  {\color{doradoUTM}\rule{0.78\textwidth}{1.4pt}}\par
+  \vspace{0.7cm}
+  {\Huge\bfseries Guion literal de exposición\par}
+  \vspace{0.4cm}
+  {\LARGE\bfseries Corrección de errores cuánticos y tasa de clave segura en BB84\par}
+  \vspace{0.7cm}
+  {\large Texto exacto, diapositiva por diapositiva\par}
+  {\color{doradoUTM}\rule{0.78\textwidth}{1.4pt}}\par
+  \vspace{1.6cm}
+  {\large\bfseries Eliu Manuel Pat Ojeda\par}
+  {\normalsize Matrícula 26011494\par}
+  \vspace{0.4cm}
+  {\normalsize Asesor: Prof. Oscar Antonio Palma\par}
+  \vfill
+  {\small Mérida, Yucatán · Diciembre de 2026\par}
+  \vspace{0.3cm}
+  {\footnotesize Las indicaciones entre corchetes son de escena y no se leen en voz alta.\par}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\section*{Cómo usar este guion}
+\addcontentsline{toc}{section}{Cómo usar este guion}
+
+Este documento contiene exactamente lo que se dice en cada diapositiva. Los textos en gris y entre corchetes son indicaciones de escena: sirven para saber cuándo señalar una figura, cuándo hacer una pausa o cuándo cambiar de diapositiva, pero no se leen. La etiqueta ``Digo:'' y el título ``Guion de la diapositiva'' tampoco se leen: solo se lee el texto que sigue a ``Digo:''. El resto es el guion oral.
+
+La exposición está calculada para unos veinte minutos. Si se retrasa, no recorte la diapositiva 15: allí se sostiene la interpretación honesta del resultado. Si se adelanta, no agregue material nuevo; use las pausas para respirar y mirar al jurado.
+
+\section*{Control de tiempo}
+\addcontentsline{toc}{section}{Control de tiempo}
+
+\begin{center}
+\small
+\begin{tabular}{@{}clc@{}}
+\toprule
+Diapositiva & Tema & Tiempo acumulado \\
+\midrule
+1 & Portada & 0:30 \\
+2 & Contenido & 0:50 \\
+3 & Q-Day & 1:50 \\
+4 & QKD y BB84 & 3:05 \\
+5 & Canal, QBER y umbral & 4:20 \\
+6 & Metodología & 5:35 \\
+7 & Qubit, Bloch y matriz de densidad & 6:55 \\
+8 & Canal depolarizante y QBER & 8:15 \\
+9 & Repetición y síndromes & 9:45 \\
+10 & Compromiso y overhead & 10:55 \\
+11 & Resultados: QBER & 12:15 \\
+12 & Resultados: tasa efectiva & 13:35 \\
+13 & Código óptimo & 14:45 \\
+14 & Mapa de calor & 15:55 \\
+15 & Experimento de control & 17:25 \\
+16 & Conclusiones & 18:35 \\
+17 & Trabajo futuro & 19:25 \\
+18 & Cierre & 19:55 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+
+% ============================================================
+\section*{Diapositiva 1 — Portada}
+\addcontentsline{toc}{section}{Diapositiva 1 — Portada}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Mostrar la portada. Hacer contacto visual con el jurado. No leer el título.}
+
+\decir ``Buenos días. Mi nombre es Eliu Pat Ojeda y voy a presentar el trabajo de corrección de errores cuánticos y tasa de clave segura en BB84 bajo canales ruidosos. La pregunta que guía el trabajo es muy concreta: cuando el canal tiene una probabilidad de error p, ¿cuántos qubits físicos conviene gastar para proteger un bit lógico? Para responderla construí un simulador en Python y QuTiP que compara códigos de repetición de 3, 5 y 7 qubits contra la operación sin corrección. La respuesta no es un número único: es una frontera que depende del ruido.''
+
+\stage{Pausa breve. Pasar a la diapositiva 2.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 2 — Contenido}
+\addcontentsline{toc}{section}{Diapositiva 2 — Contenido}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar los tres bloques del índice, de arriba hacia abajo.}
+
+\decir ``La exposición tiene tres partes. Primero, el problema: por qué la criptografía actual está en riesgo y por qué la distribución cuántica de claves necesita corregir errores. Segundo, el modelo: cómo represento un qubit, cómo modelé el ruido y cómo funciona el código de repetición. Tercero, los resultados: qué tamaño de código maximiza la tasa efectiva y qué muestra el experimento de control. Al final, la conclusión es una regla de decisión, no un código único.''
+
+\stage{Pasar a la diapositiva 3.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 3 — Q-Day}
+\addcontentsline{toc}{section}{Diapositiva 3 — Q-Day}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar RSA, Diffie-Hellman y ECC. Luego señalar la caja de harvest now, decrypt later.}
+
+\decir ``RSA, Diffie-Hellman y la criptografía de curva elíptica sostienen la banca, la firma electrónica y buena parte de la infraestructura crítica. Su seguridad depende de dos problemas: la factorización de números grandes y el logaritmo discreto. Shor demostró que un computador cuántico tolerante a fallos, es decir, un computador que puede operar aunque sus componentes cometan errores, resolvería ambos problemas en tiempo polinómico. Eso no significa que el Q-Day sea mañana. Significa que la migración debe empezar antes de que la amenaza sea operativa. Y hay un riesgo que ya está ocurriendo: harvest now, decrypt later. Consiste en interceptar y guardar tráfico cifrado hoy para descifrarlo cuando exista capacidad cuántica. Para datos con vida útil de veinte o treinta años, como un historial clínico, el riesgo es actual.''
+
+\stage{Pausa. Pasar a la diapositiva 4.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 4 — La respuesta QKD}
+\addcontentsline{toc}{section}{Diapositiva 4 — La respuesta QKD}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar la base Z; luego la base X; luego la idea de no-clonación.}
+
+\decir ``La respuesta que estudia este proyecto es la distribución cuántica de claves. BB84 codifica cada bit en dos bases. La base Z usa los estados cero y uno. La base X usa los estados más y menos, que son combinaciones de cero y uno. Alice y Bob son los dos usuarios; Eve es la adversaria. La seguridad no viene de un problema matemático, sino de que las dos bases son incompatibles. Si Eve mide en X un qubit que Alice preparó en Z, su medición perturba el estado; cuando Bob mide en Z, ve un error con probabilidad un medio. El teorema de no-clonación impide copiar un estado desconocido sin alterarlo. Después, Alice y Bob comparan una muestra de su clave; si Eve midió, aparecen discrepancias. Esa huella es el QBER, la fracción de bits cribados que difieren.''
+
+\stage{Pausa. Pasar a la diapositiva 5.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 5 — El canal nunca es perfecto}
+\addcontentsline{toc}{section}{Diapositiva 5 — El canal nunca es perfecto}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar la fórmula R igual a uno menos dos H dos de QBER; luego el umbral del 11 por ciento.}
+
+\decir ``En un enlace real el QBER nunca es cero. En fibra se sitúa entre uno y diez por ciento por atenuación, decoherencia y cuentas oscuras. Para saber cuánta clave queda, se usa la cota de Shor-Preskill: R igual a uno menos dos veces H dos de QBER. Aquí, p es la probabilidad de error por qubit físico; QBER es la fracción de bits cribados que difieren; H dos es la entropía binaria de Shannon, una medida de incertidumbre; y R es la fracción de clave que queda después de pagar corrección y privacidad. La tasa se anula cuando el QBER llega al once por ciento, que corresponde a p aproximadamente 0.165. La pregunta de ingeniería es: si el canal empeora, ¿cuántos qubits adicionales conviene gastar para mantener el enlace generando clave?''
+
+\stage{Pausa. Pasar a la diapositiva 6.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 6 — Metodología}
+\addcontentsline{toc}{section}{Diapositiva 6 — Metodología}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Recorrer el pipeline con la mano: preparación, canal, QEC, medición.}
+
+\decir ``El simulador sigue cuatro etapas. Primero, preparación: Alice genera N bits lógicos y N bases; N es el número de bits que se transmiten en una corrida. Segundo, ruido: cada bit se codifica en n qubits físicos, donde n es el tamaño del código, y cada qubit atraviesa un canal depolarizante con probabilidad p. Tercero, corrección: se mide el síndrome, se corrige y se decodifica. Cuarto, medición: se criban las bases, es decir, se conservan solo los bits en los que Alice y Bob eligieron la misma base, y se calcula el QBER. Usé N igual a diez mil; después del cribado quedan alrededor de cinco mil bits útiles, que es el número sobre el que se mide. El barrido cubre p de cero a 0.30 en pasos de 0.02 y n igual a 1, 3, 5 y 7: sesenta y cuatro combinaciones. Y la validación es directa: sin QEC, el QBER simulado debe coincidir con dos tercios de p.''
+
+\stage{Pausa. Pasar a la diapositiva 7.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 7 — Qubit y matriz de densidad}
+\addcontentsline{toc}{section}{Diapositiva 7 — Qubit y matriz de densidad}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar la matriz de densidad; luego la esfera de Bloch.}
+
+\decir ``Un qubit es un sistema de dos niveles. Su estado puro se escribe como alfa por cero más beta por uno, donde alfa y beta son amplitudes complejas y la suma de sus módulos al cuadrado es uno. Al medir, se obtiene cero con probabilidad módulo de alfa al cuadrado, y uno con probabilidad módulo de beta al cuadrado. La esfera de Bloch representa ese estado con un vector: la superficie son estados puros, el interior son mezclas. La matriz de densidad, rho, generaliza el ket: es una suma de estados ponderados por probabilidades, con traza uno. En la figura de la izquierda, la diagonal son las poblaciones, es decir, las probabilidades de cero y uno; los elementos fuera de la diagonal son las coherencias, que guardan la fase. La decoherencia reduce las coherencias y contrae el vector hacia el centro. Para el jurado de informática: no hay una lectura sin costo; el qubit tiene dos amplitudes, no dos valores simultáneos.''
+
+\stage{Pausa. Pasar a la diapositiva 8.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 8 — Canal depolarizante y QBER}
+\addcontentsline{toc}{section}{Diapositiva 8 — Canal depolarizante y QBER}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar K cero, K uno, K dos y K tres; luego el resultado QBER igual a dos tercios de p.}
+
+\decir ``El canal depolarizante se describe con cuatro operadores de Kraus. K cero es la raíz de uno menos p, multiplicada por la identidad; K uno, K dos y K tres son la raíz de p tercios, multiplicada por X, Y y Z. La condición de completitud se cumple porque uno menos p más tres veces p tercios es uno. La interpretación es: con probabilidad uno menos p el qubit llega intacto; con probabilidad p tercios sufre X, Y o Z. X es un error de bit, Z es un error de fase e Y es ambos. Para deducir el QBER, preparo cero y calculo la probabilidad de medir uno. El vector de Bloch se contrae por uno menos cuatro p tercios, y eso da dos p tercios. En la base X ocurre lo mismo, porque Z e Y invierten el bit y X no. Por eso QBER es igual a dos tercios de p. Si p es 0.15, el QBER es 0.10. La lectura es: de cada tres errores posibles, dos afectan al bit en una base concreta; el tercero afecta a la fase.''
+
+\stage{Pausa. Pasar a la diapositiva 9.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 9 — Código de repetición}
+\addcontentsline{toc}{section}{Diapositiva 9 — Código de repetición}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar los estados lógicos; luego la tabla de síndromes.}
+
+\decir ``El código de repetición codifica el bit lógico cero como tres ceros, y el bit lógico uno como tres unos. Un estabilizador es un operador que deja invariante el estado lógico y permite medir paridad sin leer el dato. Los estabilizadores son g uno es igual a Z uno por Z dos, y g dos es igual a Z dos por Z tres. El síndrome es el patrón de n menos uno bits que indica dónde falló. Para n igual a tres, el síndrome uno cero corresponde a un error X en el qubit uno; uno uno, a un error en el qubit dos; y cero uno, a un error en el qubit tres. El código corrige hasta t igual a la parte entera de n menos uno sobre dos errores de bit; para n igual a tres, t es uno. La probabilidad de fallo lógico es la suma binomial de que fallen más de la mitad de los qubits; para n igual a tres es tres q al cuadrado por uno menos q, más q al cubo. El síndrome funciona como el código de avería de un electrodoméstico: dice qué falló y dónde, sin revelar el dato almacenado. Por eso no destruye la información: los dos estados lógicos tienen el mismo autovalor más uno para cada generador.''
+
+\stage{Pausa. Pasar a la diapositiva 10.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 10 — El compromiso}
+\addcontentsline{toc}{section}{Diapositiva 10 — El compromiso}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar el corchete de la fórmula; luego el factor uno sobre n.}
+
+\decir ``La tasa efectiva estimada, R efectiva, es igual a uno sobre n, multiplicado por el corchete uno menos dos H dos del QBER de QEC. R efectiva es la tasa de clave por qubit físico; QBER de QEC es el QBER después de corregir; H dos es la entropía binaria. El corchete es la protección: mejora al crecer n porque baja el QBER. El factor uno sobre n es el overhead, el costo de usar varios qubits físicos por bit lógico. Los dos efectos empujan en direcciones opuestas. En un barrio tranquilo basta un guardia; en uno peligroso, uno solo deja el edificio expuesto. En QEC, los guardias son los qubits adicionales: se necesitan los suficientes, no los máximos. Por eso debe existir un n óptimo para cada nivel de ruido.''
+
+\stage{Pausa. Pasar a la diapositiva 11.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 11 — Resultados: QBER}
+\addcontentsline{toc}{section}{Diapositiva 11 — Resultados: QBER}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar la línea roja; luego las curvas de color; finalmente la línea punteada del umbral.}
+
+\decir ``Esta figura muestra el QBER en el eje vertical y p en el horizontal. La línea roja es sin QEC, n igual a uno. Las líneas azul, verde y morada son n igual a tres, cinco y siete. La línea punteada es el umbral de seguridad, 0.11. Sin QEC, el QBER sigue dos tercios de p y cruza el umbral en p aproximadamente 0.16. Con n igual a tres y p igual a 0.06, el QBER baja de 0.040 a 0.003, más de diez veces. En p igual a 0.30, sin QEC es 0.202; con n igual a tres es 0.092; con cinco, 0.057; y con siete, 0.035. La corrección no evita que el canal dañe los qubits. Evita que ese daño se convierta en un error lógico. Las pequeñas oscilaciones al final del barrido son variabilidad estadística y no cambian la tendencia.''
+
+\stage{Pausa. Pasar a la diapositiva 12.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 12 — Resultados: tasa efectiva}
+\addcontentsline{toc}{section}{Diapositiva 12 — Resultados: tasa efectiva}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar la curva roja; luego los cruces entre curvas.}
+
+\decir ``Esta es la diapositiva central. El eje vertical es R efectiva, la tasa de clave por qubit físico; el horizontal es p. La curva roja, n igual a uno, empieza en uno porque no hay redundancia, pero cae abruptamente y se anula en p igual a 0.18. Con n igual a tres, la tasa se mantiene por encima de 0.17 hasta p igual a 0.18 y luego cae a 0.037 en p igual a 0.30. Con n igual a cinco va de 0.200 a 0.074; con n igual a siete, de 0.143 a 0.080. Las curvas se cruzan: ningún tamaño de código domina en todos los regímenes. El factor uno sobre n explica por qué los códigos grandes nunca alcanzan al pequeño en la zona de bajo ruido. En la zona de ruido alto, el código pequeño ya no produce clave y el grande sí. El óptimo no es una propiedad del código, sino del par código-canal.''
+
+\stage{Pausa. Pasar a la diapositiva 13.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 13 — Código óptimo}
+\addcontentsline{toc}{section}{Diapositiva 13 — Código óptimo}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar la tabla de regímenes, de arriba hacia abajo.}
+
+\decir ``Esta tabla traduce el cruce en una regla de decisión. Hasta p igual a 0.10 no conviene corregir: el QBER aún es bajo y el costo uno sobre n domina. Entre 0.12 y 0.18 el óptimo es n igual a tres; sin QEC la tasa ya es nula. Entre 0.20 y 0.26 el óptimo es n igual a cinco. Desde 0.28, n igual a siete. Elegir mal cuesta. En p igual a 0.12, usar n igual a siete exige más del doble de qubits y entrega 0.138 frente a 0.239 de n igual a tres. En p igual a 0.18, operar sin corrección entrega tasa nula, mientras que n igual a tres entrega 0.170. Los escalones existen porque solo evalué cuatro tamaños de código.''
+
+\stage{Pausa. Pasar a la diapositiva 14.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 14 — Mapa de calor}
+\addcontentsline{toc}{section}{Diapositiva 14 — Mapa de calor}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Recorrer la primera fila con el dedo; luego señalar la diagonal de celdas más claras.}
+
+\decir ``Este mapa de calor muestra lo mismo en una imagen. Las columnas son p; las filas son n; el color es R efectiva, con la escala viridis: oscuro cerca de cero, claro cerca del máximo. La celda más clara de cada columna es el código óptimo. En la primera fila, n igual a uno, hay un degradado rápido: amarillo en p igual a cero, verde en 0.02 y 0.04, turquesa en 0.06, azul en 0.10 y morado desde 0.16, donde la tasa se anula. Las otras filas son casi monocromáticas: su tasa varía poco con el ruido. La celda más clara se desplaza de n igual a uno a n igual a tres en p igual a 0.12, con 0.239 frente a 0.206; a n igual a cinco en p igual a 0.20, con 0.150 frente a 0.132; y a n igual a siete en p igual a 0.28, con 0.099 frente a 0.090. Esa diagonal es la respuesta a la pregunta de investigación.''
+
+\stage{Pausa. Pasar a la diapositiva 15.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 15 — Experimento de control}
+\addcontentsline{toc}{section}{Diapositiva 15 — Experimento de control}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar A, B y R en la tabla; luego la columna de errores. Bajar un poco la velocidad: es la diapositiva más importante.}
+
+\decir ``Queda una pregunta incómoda: ¿de dónde viene la mejora? La cadena de QEC combina dos cosas: la redundancia de tres qubits y la corrección por síndrome. Para separarlas hice un experimento pareado. A es el escenario con síndrome y corrección; B es solo redundancia; R es la referencia sin redundancia. A y B comparten el mismo bit, el mismo estado codificado, el mismo estado ruidoso y las mismas extracciones aleatorias del decodificador. La única diferencia es el síndrome. Con n igual a tres, p igual a 0.15 y dos mil bits, ambos dan QBER 0.0315, sesenta y tres errores, cero pares discordantes; el estadístico de McNemar es cero. La referencia sin redundancia da 0.1055. El síndrome fue trivial en las dos mil iteraciones y la corrección nunca se activó. La teoría predice tres q al cuadrado por uno menos q, más q al cubo, con q igual a 0.10: eso da 0.028, compatible con 0.0315 dentro del error estándar. La conclusión es que la reducción proviene de la redundancia estructurada y la votación por mayoría, no de un mecanismo separado de corrección por síndrome. En la implementación actual, el síndrome usa valores esperados; para este estado producto el promedio es 0.64, positivo, y por eso la corrección es inerte. Es una limitación que declaro.''
+
+\stage{Pausa. Pasar a la diapositiva 16.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 16 — Conclusiones}
+\addcontentsline{toc}{section}{Diapositiva 16 — Conclusiones}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar cada bloque de conclusión; al final, señalar la línea de alcance.}
+
+\decir ``Tres conclusiones. Primera: no existe un tamaño de código universal. El óptimo depende del ruido: n igual a uno hasta 0.10; n igual a tres entre 0.12 y 0.18; n igual a cinco entre 0.20 y 0.26; y n igual a siete desde 0.28. Segunda: el compromiso es cuantificable. La frontera n asterisco de p maximiza la tasa efectiva con un costo explícito en qubits; elegirla permite obtener más clave con menos hardware y evita prometer una capacidad que el enlace no puede sostener. Tercera: en el código de repetición, la mejora observada proviene de la redundancia, no del síndrome; atribuirla automáticamente a la QEC sería una conclusión injustificada. El alcance: esta tasa es una estimación bajo canal depolarizante, fuente de fotón único, detectores perfectos y clave infinita. El modelo no incluye atenuación de fibra.''
+
+\stage{Pausa. Pasar a la diapositiva 17.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 17 — Trabajo futuro}
+\addcontentsline{toc}{section}{Diapositiva 17 — Trabajo futuro}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Señalar X y Z; luego el código de Steane.}
+
+\decir ``Queda una brecha. El código de repetición protege errores de bit X, pero no errores de fase Z. BB84 usa también la base X, donde un error de fase se manifiesta como error de bit. La protección queda incompleta. El siguiente paso es el código de Steane, de siete qubits, que corrige X y Z simultáneamente. También quedan abiertos el síndrome proyectivo, el análisis de clave finita, la validación en fibra real y los códigos de superficie.''
+
+\stage{Pausa. Pasar a la diapositiva 18.}
+\end{guionbox}
+
+% ============================================================
+\section*{Diapositiva 18 — Cierre}
+\addcontentsline{toc}{section}{Diapositiva 18 — Cierre}
+\begin{guionbox}{Guion de la diapositiva}
+\stage{Contacto visual. Sonreír. No mirar la pantalla.}
+
+\decir ``En resumen: el qubit se describe con un vector; el ruido obliga a usar matrices de densidad y canales de Kraus; el canal depolarizante produce QBER igual a dos tercios de p; el código de repetición protege errores de bit con un costo uno sobre n; y la frontera n asterisco de p muestra que el tamaño óptimo depende del ruido. La mejora observada se atribuye a la redundancia estructurada, con la limitación del síndrome por valor esperado que ya expliqué. Muchas gracias; quedo atento a sus preguntas.''
+
+\stage{Pausa. Esperar la primera pregunta.}
+\end{guionbox}
+
+\section*{Checklist antes de salir}
+\addcontentsline{toc}{section}{Checklist antes de salir}
+
+\begin{itemize}[leftmargin=*]
+  \item Agua y pañuelo.
+  \item Control o teclado para cambiar de diapositiva.
+  \item PDF de la presentación abierto en la diapositiva 1.
+  \item Este guion impreso o en una tablet, con la página de la diapositiva 15 marcada.
+  \item Reloj visible o cronómetro en modo silencioso.
+  \item Respiración: dos segundos antes de empezar; no arrancar con ``bueno'' ni con ``este trabajo''.
+\end{itemize}
+
+\end{document}
