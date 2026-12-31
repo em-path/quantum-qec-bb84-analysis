@@ -22,3 +22,8 @@ __pycache__/
 
 # Compiled PDFs inside editable/ (the published copies live in pdf/)
 editable/*.pdf
+
+# Build artifacts and temporary archives
+build/
+dist/
+replication/results/*.zip

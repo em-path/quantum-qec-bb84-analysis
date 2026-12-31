@@ -1,0 +1,22 @@
+MANIFIESTO DE FIGURAS REPRODUCIDAS
+========================================================================
+Run ID          : 20261230-055747_win-local_seed2026_N10000
+Fecha UTC       : 2026-12-30T06:11:30Z
+CSV origen      : C:\Users\neosa\AppData\Local\Temp\opencode\qqec-sync\replication\results\20261230-055747_win-local_seed2026_N10000\resultados.csv
+SHA-256 CSV     : 9b25712096e2a5de4822e5e4fdba2142c88466c2bf1ac7da24dd4d245a997316
+Conjunto        : principales
+
+Figura                             Fecha UTC             SHA-256      Estado vs referencia
+----------------------------------------------------------------------------------------------------
+qber_vs_p.png                      2026-12-30T06:11:22Z  9f4ffba77b9c dimension_distinta
+tasa_efectiva_vs_p.png             2026-12-30T06:11:25Z  6efcbfe82996 equivalente_renderizado
+mapa_calor.png                     2026-12-30T06:11:27Z  169c2a589c69 equivalente_renderizado
+
+La fecha visible no se imprime dentro de la imagen (diseno limpio).
+Cada PNG lleva metadatos Creation Time, Run ID y Source CSV SHA-256.
+Estados: identica, pixeles_identicos, equivalente_renderizado
+(misma figura con 1-3 px de borde por version de renderizado),
+pixeles_distintos, dimension_distinta, sin_referencia.
+Nota: la comparacion con figs/ es referencial; si el CSV de esta
+corrida difiere del historico, se esperan diferencias de pixeles
+atribuibles al muestreo de la corrida (no son fallos).

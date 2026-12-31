@@ -1,0 +1,31 @@
+COMPARACION ESTADISTICA CONTRA RESULTADOS GUARDADOS
+================================================================
+Resultado nuevo : resultados.csv
+Referencia      : C:\Users\neosa\AppData\Local\Temp\opencode\qqec-sync\data\final_results.csv
+N nuevo         : 10000
+N referencia    : 10000
+Celdas (p, n)   : 64
+
+max |z| QBER                     : 2.496
+Celdas con |z| > 3.0          : 0
+max |delta QBER|                 : 0.012146
+max |delta R_bruta|              : 0.094837
+max |delta R_efectiva|           : 0.068139
+max |z| n_cribado (nuevo)        : 2.46
+max |z| n_cribado (referencia)   : 3.24
+n_cribado fuera de 4.0 sigma : 0
+
+VEREDICTO: COMPATIBLE
+
+Criterio: |z| <= 3 en las 64 celdas y n_cribado dentro de 4 sigma
+de N/2. Diferencias esperadas por muestreo binomial (el CSV
+historico no tiene semilla registrada).
+
+Mayores |z| por celda (p, n):
+  p=0.30 n=5  QBER nuevo=0.06878 ref=0.05664  delta=+0.01215  z=+2.496
+  p=0.28 n=7  QBER nuevo=0.03023 ref=0.02242  delta=+0.00781  z=+2.430
+  p=0.30 n=3  QBER nuevo=0.10450 ref=0.09244  delta=+0.01206  z=+2.010
+  p=0.20 n=5  QBER nuevo=0.02288 ref=0.01729  delta=+0.00560  z=+1.993
+  p=0.20 n=3  QBER nuevo=0.04513 ref=0.05379  delta=-0.00865  z=-1.988
+
+No existe data/reference_seed2026_N10000.csv; solo se aplico la comparacion estadistica contra el historico.

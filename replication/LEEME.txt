@@ -1,0 +1,101 @@
+REPLICA EXPERIMENTAL EN OTRAS COMPUTADORAS - PIA QEC BB84
+=========================================================
+
+Esta carpeta permite repetir el barrido de 64 combinaciones (p, n) del PIA,
+reproducir las figuras principales a partir del CSV de la propia corrida y
+comparar los resultados contra el historico guardado en data/final_results.csv.
+
+Archivos
+--------
+replicate.py          CLI de replica (barrido + metadatos + figuras + comparacion).
+reproduce_figures.py  Genera figuras, manifiesto y metadatos PNG (sin fecha visible).
+compare_results.py    Comparador estadistico (vs historico) y exacto (entre replicas).
+sim_worker.py         Trabajador de una celda (p, n) con semilla determinista.
+colab_replica.ipynb   Cuaderno listo para Google Colab.
+build_exe.ps1         Construye el ejecutable Windows con PyInstaller.
+qec_bb84_replica.spec Especificacion de PyInstaller.
+results/              Una carpeta por corrida (se crea al ejecutar).
+
+Descarga del ejecutable (Windows 64 bits, no requiere instalar Python)
+----------------------------------------------------------------------
+Enlace permanente del Release v1.5.0:
+  https://github.com/em-path/quantum-qec-bb84-analysis/releases/download/v1.5.0/qec-bb84-replica-win64.exe
+
+Verificar integridad (PowerShell):
+  Get-FileHash .\qec-bb84-replica-win64.exe -Algorithm SHA256
+El hash publicado esta en SHA256SUMS.txt del mismo Release.
+
+Nota: el .exe no esta firmado; Windows SmartScreen puede advertir. Verificar el
+SHA-256 y ejecutar desde PowerShell.
+
+Cuaderno de Google Colab
+------------------------
+Abrir directamente:
+  https://colab.research.google.com/github/em-path/quantum-qec-bb84-analysis/blob/main/replication/colab_replica.ipynb
+
+El cuaderno clona el repositorio, instala requirements.txt, ejecuta la corrida
+completa, muestra el run_id, la fecha UTC, la tabla de comparacion y las
+figuras, y permite descargar la carpeta de la corrida en ZIP.
+
+Uso local con Python (desde la raiz del repositorio)
+----------------------------------------------------
+  python replication/replicate.py --perfil completo --seed 2026 --figuras principales --alias-maquina win-local --salida-dir replication/results --zip
+
+Perfiles:
+  --perfil rapido    N=1000 bits logicos por celda (prueba de humo; ~2-5 min)
+  --perfil completo  N=10000 bits logicos por celda (20-40 min aprox.)
+
+Opciones utiles:
+  --figuras principales|completas|ninguna   (por defecto principales)
+  --trabajadores N     procesos en paralelo (0 = automatico, hasta 8)
+  --N 120              anula N solo para pruebas de humo
+  --zip                comprime la carpeta de la corrida en <run_id>.zip
+
+Uso en otra PC Windows (ejecutable descargado)
+----------------------------------------------
+1. Crear una carpeta de trabajo, p. ej. C:\replica_qec, y copiar alli el .exe.
+2. Abrir PowerShell en esa carpeta y ejecutar:
+   .\qec-bb84-replica-win64.exe --perfil completo --seed 2026 --figuras principales --alias-maquina win-2 --salida-dir replication\results --zip
+3. Compartir la carpeta replication\results\<run_id>\ o el archivo
+   replication\results\<run_id>.zip generado.
+
+Cada corrida crea una carpeta identificable:
+  replication/results/<run_id>/
+    resultados.csv              barrido de 64 celdas de la corrida
+    metadatos.json              run_id, fecha/hora UTC, maquina, SO, versiones, seed, N, duracion
+    figuras/                    figuras PNG reproducidas (sin fecha impresa en la imagen)
+    figuras_manifiesto.json     manifiesto detallado (fechas UTC, hashes, comparacion)
+    figuras_manifiesto.txt      manifiesto legible en texto plano
+    comparacion.txt             veredicto frente al historico
+    comparacion.json            comparacion detallada por celda
+    <run_id>.zip                (si se uso --zip) carpeta comprimida para compartir
+
+<run_id> tiene la forma AAAAMMDD-HHMMSS_<alias>_seed<seed>_N<N> en UTC.
+La fecha no se imprime dentro de las figuras (se conserva su apariencia
+academica limpia); se consulta en el nombre de la carpeta, en metadatos.json,
+en figuras_manifiesto.txt y en los metadatos PNG (Creation Time, Run ID,
+Source CSV SHA-256).
+
+Como se logra el determinismo entre maquinas
+--------------------------------------------
+Cada celda (p, n) usa una semilla propia derivada de la semilla maestra y de
+los indices de la celda: SeedSequence([seed, idx_p, idx_n]) (NumPy MT19937).
+El resultado de cada celda no depende del orden de ejecucion ni del numero de
+procesos; dos maquinas con la misma semilla y versiones compatibles producen
+el mismo CSV. Las figuras se generan a partir del CSV de cada corrida.
+
+Comparacion de resultados
+-------------------------
+El historico data/final_results.csv se genero sin semilla registrada; por eso
+la comparacion contra el historico es estadistica: para cada celda se calcula
+un estadistico z de dos proporciones binomiales y se exige |z| <= 3 en las 64
+celdas, con n_cribado dentro de 4 sigma de N/2. Las diferencias esperadas son
+de muestreo binomial, no de implementacion.
+Si existe data/reference_seed2026_N10000.csv, la corrida completa con semilla
+2026 tambien se compara de forma exacta (celda por celda y hash).
+
+Requisitos (ejecucion con Python)
+---------------------------------
+  python -m pip install -r requirements.txt
+Probado con Python 3.14, QuTiP 5.3.1, NumPy 2.5.3, SciPy 1.18.1,
+pandas 3.0.6, Matplotlib 3.11.2, Seaborn 0.13.2.

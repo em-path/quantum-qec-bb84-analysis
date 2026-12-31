@@ -1,0 +1,122 @@
+{
+  "run_id": "20261230-055747_win-local_seed2026_N10000",
+  "fecha_manifiesto_utc": "2026-12-30T06:11:30Z",
+  "inicio_generacion_utc": "2026-12-30T06:11:22Z",
+  "conjunto_figuras": "principales",
+  "csv_origen": "C:\\Users\\neosa\\AppData\\Local\\Temp\\opencode\\qqec-sync\\replication\\results\\20261230-055747_win-local_seed2026_N10000\\resultados.csv",
+  "csv_origen_sha256": "9b25712096e2a5de4822e5e4fdba2142c88466c2bf1ac7da24dd4d245a997316",
+  "directorio_referencia": "C:\\Users\\neosa\\AppData\\Local\\Temp\\opencode\\qqec-sync\\figs",
+  "figuras": [
+    {
+      "archivo": "qber_vs_p.png",
+      "ruta": "C:\\Users\\neosa\\AppData\\Local\\Temp\\opencode\\qqec-sync\\replication\\results\\20261230-055747_win-local_seed2026_N10000\\figuras\\qber_vs_p.png",
+      "run_id": "20261230-055747_win-local_seed2026_N10000",
+      "fecha_generacion_utc": "2026-12-30T06:11:22Z",
+      "sha256": "9f4ffba77b9c5b8fd24b386244cab1b914705276130373c928dfc1d1f9eb55ac",
+      "bytes": 161002,
+      "dimensiones": [
+        2117,
+        1423
+      ],
+      "metadatos_png": {
+        "Software": "Matplotlib (PIA QEC-BB84)",
+        "Creation Time": "2026-12-30T06:11:22Z",
+        "Run ID": "20261230-055747_win-local_seed2026_N10000",
+        "Source CSV SHA-256": "9b25712096e2a5de4822e5e4fdba2142c88466c2bf1ac7da24dd4d245a997316",
+        "Generator": "replication/reproduce_figures.py",
+        "dpi": "(299.9994, 299.9994)"
+      },
+      "comparacion_referencia": {
+        "referencia": "C:\\Users\\neosa\\AppData\\Local\\Temp\\opencode\\qqec-sync\\figs\\qber_vs_p.png",
+        "hash_igual": false,
+        "misma_dimension": false,
+        "dimension_referencia": [
+          2146,
+          1424
+        ],
+        "dimension_nueva": [
+          2117,
+          1423
+        ],
+        "pixeles_iguales": null,
+        "fraccion_pixeles_distintos": null,
+        "diferencia_maxima": null,
+        "estado": "dimension_distinta"
+      }
+    },
+    {
+      "archivo": "tasa_efectiva_vs_p.png",
+      "ruta": "C:\\Users\\neosa\\AppData\\Local\\Temp\\opencode\\qqec-sync\\replication\\results\\20261230-055747_win-local_seed2026_N10000\\figuras\\tasa_efectiva_vs_p.png",
+      "run_id": "20261230-055747_win-local_seed2026_N10000",
+      "fecha_generacion_utc": "2026-12-30T06:11:25Z",
+      "sha256": "6efcbfe829965905e846b2b8d7b9ecebae88e2a916835ea91a2ab600e14e6f1c",
+      "bytes": 167977,
+      "dimensiones": [
+        2088,
+        1423
+      ],
+      "metadatos_png": {
+        "Software": "Matplotlib (PIA QEC-BB84)",
+        "Creation Time": "2026-12-30T06:11:25Z",
+        "Run ID": "20261230-055747_win-local_seed2026_N10000",
+        "Source CSV SHA-256": "9b25712096e2a5de4822e5e4fdba2142c88466c2bf1ac7da24dd4d245a997316",
+        "Generator": "replication/reproduce_figures.py",
+        "dpi": "(299.9994, 299.9994)"
+      },
+      "comparacion_referencia": {
+        "referencia": "C:\\Users\\neosa\\AppData\\Local\\Temp\\opencode\\qqec-sync\\figs\\tasa_efectiva_vs_p.png",
+        "hash_igual": false,
+        "misma_dimension": false,
+        "dimension_referencia": [
+          2088,
+          1424
+        ],
+        "dimension_nueva": [
+          2088,
+          1423
+        ],
+        "pixeles_iguales": null,
+        "fraccion_pixeles_distintos": null,
+        "diferencia_maxima": null,
+        "estado": "equivalente_renderizado"
+      }
+    },
+    {
+      "archivo": "mapa_calor.png",
+      "ruta": "C:\\Users\\neosa\\AppData\\Local\\Temp\\opencode\\qqec-sync\\replication\\results\\20261230-055747_win-local_seed2026_N10000\\figuras\\mapa_calor.png",
+      "run_id": "20261230-055747_win-local_seed2026_N10000",
+      "fecha_generacion_utc": "2026-12-30T06:11:27Z",
+      "sha256": "169c2a589c697248924fff7c0e2785d1ba01c5df9642c6e9dc72ba9b19f511f3",
+      "bytes": 205274,
+      "dimensiones": [
+        2590,
+        1192
+      ],
+      "metadatos_png": {
+        "Software": "Matplotlib (PIA QEC-BB84)",
+        "Creation Time": "2026-12-30T06:11:27Z",
+        "Run ID": "20261230-055747_win-local_seed2026_N10000",
+        "Source CSV SHA-256": "9b25712096e2a5de4822e5e4fdba2142c88466c2bf1ac7da24dd4d245a997316",
+        "Generator": "replication/reproduce_figures.py",
+        "dpi": "(299.9994, 299.9994)"
+      },
+      "comparacion_referencia": {
+        "referencia": "C:\\Users\\neosa\\AppData\\Local\\Temp\\opencode\\qqec-sync\\figs\\mapa_calor.png",
+        "hash_igual": false,
+        "misma_dimension": false,
+        "dimension_referencia": [
+          2592,
+          1194
+        ],
+        "dimension_nueva": [
+          2590,
+          1192
+        ],
+        "pixeles_iguales": null,
+        "fraccion_pixeles_distintos": null,
+        "diferencia_maxima": null,
+        "estado": "equivalente_renderizado"
+      }
+    }
+  ]
+}
